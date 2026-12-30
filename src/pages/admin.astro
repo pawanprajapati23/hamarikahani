@@ -6,6 +6,7 @@ import {
   getAllPostsForAdmin,
   resolvePostImage,
   formatDate,
+  calculateReadingTime,
 } from '../utils/posts';
 
 const posts = await getAllPostsForAdmin();
@@ -13,44 +14,54 @@ const posts = await getAllPostsForAdmin();
 const adminPosts = posts.map((post) => ({
   slug: post.id,
   title: post.data.title,
+  description: post.data.description,
   date: formatDate(post.data.pubDate),
+  readingTime: calculateReadingTime(post.body),
   tags: post.data.tags,
   featured: post.data.featured,
   draft: post.data.draft,
   hasExplicitImage: Boolean(post.data.image && post.data.image.trim().length > 0),
   imageUrl: resolvePostImage(post),
 }));
+
+const featuredCount = adminPosts.filter((p) => p.featured).length;
+const draftCount = adminPosts.filter((p) => p.draft).length;
+const autoR2Count = adminPosts.filter((p) => !p.hasExplicitImage).length;
+const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/main/src/content/posts';
 ---
 
 <!doctype html>
 <html lang="en-IN">
   <head>
     <SEO
-      title="Admin Media Manager"
-      description="Hamari Kahani R2 image upload dashboard."
+      title="Studio Admin"
+      description="Hamari Kahani R2 Media Studio & Post Manager."
       noindex={true}
     />
   </head>
-  <body class="min-h-screen bg-[#F8F9FA] text-gray-900">
-    <!-- Top Bar -->
-    <header class="sticky top-0 z-30 border-b border-gray-200 bg-white/95 backdrop-blur-md">
-      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-        <div class="flex items-center gap-3">
+  <body class="min-h-screen bg-[#F4F5F7] text-gray-900 antialiased">
+    <!-- Top Studio Navbar -->
+    <header class="sticky top-0 z-40 border-b border-gray-200/90 bg-white/95 backdrop-blur-md">
+      <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+        <div class="flex items-center gap-3.5">
           <a href="/" class="flex items-center">
             <img
               src="/images/logo.webp"
               alt={SITE.name}
               width={567}
               height={306}
-              class="h-9 w-auto"
+              class="h-9 w-auto sm:h-10"
             />
           </a>
-          <div class="border-l border-gray-200 pl-3">
-            <h1 class="text-sm font-extrabold tracking-tight text-gray-950 sm:text-base">
-              R2 Media Admin
-            </h1>
-            <p class="text-xs text-gray-500">
-              Upload or replace post images directly in Cloudflare R2
+          <div class="hidden border-l border-gray-200 pl-3.5 sm:block">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-extrabold tracking-tight text-gray-950">Media Studio</span>
+              <span class="rounded-md bg-[#FDF2F4] px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#C41E3A] uppercase">
+                R2
+              </span>
+            </div>
+            <p class="text-[11px] text-gray-500">
+              Drag &amp; drop post images straight to Cloudflare R2
             </p>
           </div>
         </div>
@@ -58,204 +69,505 @@ const adminPosts = posts.map((post) => ({
         <div class="flex items-center gap-2.5">
           <span
             id="hk-r2-status-pill"
-            class="hidden rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-semibold text-gray-600 sm:inline-flex"
+            class="hidden items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-semibold text-gray-600"
           >
-            Checking status...
+            <span id="hk-r2-status-dot" class="h-2 w-2 rounded-full bg-gray-400"></span>
+            <span id="hk-r2-status-text">Checking...</span>
           </span>
+
+          <button
+            id="hk-new-post-open"
+            type="button"
+            class="hidden items-center gap-1.5 rounded-xl bg-[#C41E3A] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#A0172F] hover:shadow-sm"
+          >
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>New Post</span>
+          </button>
+
           <a
             href="/"
-            class="rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 transition-colors hover:border-[#C41E3A]/40 hover:text-[#C41E3A]"
+            target="_blank"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 transition-colors hover:border-[#C41E3A]/40 hover:text-[#C41E3A]"
           >
-            View Site
+            <span>Live Site</span>
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
+            </svg>
           </a>
+
           <button
             id="hk-admin-logout"
             type="button"
-            class="hidden rounded-xl bg-gray-100 px-3.5 py-2 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-200"
+            class="hidden items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-100"
+            title="Lock Studio"
           >
-            Lock
+            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+              <path d="M7 11V7a5 5 0 0110 0v4" />
+            </svg>
+            <span class="hidden sm:inline">Lock</span>
           </button>
         </div>
       </div>
     </header>
 
-    <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-      <!-- Login Gate -->
-      <section id="hk-admin-login-card" class="mx-auto max-w-md rounded-3xl border border-gray-200 bg-white p-7 shadow-sm">
-        <span class="inline-flex rounded-full bg-[#FDF2F4] px-3 py-1 text-xs font-bold text-[#C41E3A]">
-          Protected Workspace
-        </span>
-        <h2 class="mt-3 text-2xl font-extrabold text-gray-950">Admin Sign In</h2>
-        <p class="mt-1.5 text-sm text-gray-600">
-          Enter your Cloudflare Pages <code class="rounded bg-gray-100 px-1.5 py-0.5 text-xs">ADMIN_PASSWORD</code> to upload images to R2.
-        </p>
-
-        <form id="hk-admin-login-form" class="mt-5 space-y-4">
-          <div>
-            <label for="hk-admin-password" class="mb-1.5 block text-xs font-bold tracking-wide text-gray-700 uppercase">
-              Admin Password
-            </label>
-            <input
-              id="hk-admin-password"
-              type="password"
-              required
-              placeholder="Enter admin password"
-              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-900 focus:border-[#C41E3A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C41E3A]/20"
-            />
+    <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <!-- Sleek Login Screen -->
+      <section id="hk-admin-login-card" class="mx-auto mt-6 max-w-md">
+        <div class="overflow-hidden rounded-3xl border border-gray-200/90 bg-white shadow-lg">
+          <div class="bg-gradient-to-br from-gray-950 via-[#2B0912] to-[#C41E3A] p-7 text-white">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-bold tracking-wider uppercase backdrop-blur-xs">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Protected Studio
+            </span>
+            <h1 class="mt-3 text-2xl font-extrabold tracking-tight">
+              Hamari Kahani Admin
+            </h1>
+            <p class="mt-1 text-xs leading-relaxed text-white/80">
+              Sign in with your <code class="rounded bg-white/15 px-1.5 py-0.5 text-white">ADMIN_PASSWORD</code> to manage posts and upload 1200×675 WebP images to Cloudflare R2.
+            </p>
           </div>
 
-          <p id="hk-login-error" class="hidden rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"></p>
+          <form id="hk-admin-login-form" class="space-y-4 p-7">
+            <div>
+              <label for="hk-admin-password" class="mb-1.5 block text-xs font-bold tracking-wide text-gray-700 uppercase">
+                Admin Password
+              </label>
+              <div class="relative">
+                <input
+                  id="hk-admin-password"
+                  type="password"
+                  required
+                  placeholder="Enter your secret password"
+                  class="w-full rounded-xl border border-gray-200 bg-gray-50 py-3 pr-11 pl-4 text-sm text-gray-900 transition-colors focus:border-[#C41E3A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C41E3A]/20"
+                />
+                <button
+                  id="hk-toggle-pw"
+                  type="button"
+                  aria-label="Toggle password visibility"
+                  class="absolute top-1/2 right-3 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+                >
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+            </div>
 
-          <button
-            type="submit"
-            class="w-full rounded-xl bg-[#C41E3A] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#A0172F]"
-          >
-            Unlock Media Manager
-          </button>
+            <p id="hk-login-error" class="hidden rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"></p>
 
-          <button
-            id="hk-local-preview-btn"
-            type="button"
-            class="hidden w-full rounded-xl border border-gray-200 bg-gray-50 px-5 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100"
-          >
-            Continue in Local Preview Mode (Read-Only)
-          </button>
-        </form>
+            <button
+              type="submit"
+              class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C41E3A] px-5 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#A0172F] hover:shadow-md"
+            >
+              <span>Unlock Media Studio</span>
+              <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd" />
+              </svg>
+            </button>
+
+            <button
+              id="hk-local-preview-btn"
+              type="button"
+              class="hidden w-full rounded-xl border border-gray-200 bg-gray-50 px-5 py-2.5 text-xs font-semibold text-gray-600 transition-colors hover:bg-gray-100"
+            >
+              Open Local Preview Mode (Read-Only)
+            </button>
+          </form>
+        </div>
       </section>
 
-      <!-- Admin Dashboard -->
+      <!-- Studio Dashboard -->
       <section id="hk-admin-dashboard" class="hidden space-y-6">
-        <!-- Info Banner -->
+        <!-- Status Banner -->
         <div id="hk-env-banner" class="hidden rounded-2xl border px-4 py-3 text-xs font-medium sm:text-sm"></div>
 
-        <!-- Controls -->
-        <div class="flex flex-col justify-between gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center">
-          <div class="relative flex-1">
-            <input
-              id="hk-admin-search"
-              type="search"
-              placeholder="Search posts by title, slug, or tag..."
-              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-900 focus:border-[#C41E3A] focus:bg-white focus:outline-none"
-            />
+        <!-- KPI Stats Strip -->
+        <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-2xs">
+            <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Total Posts</p>
+            <p class="mt-1 text-2xl font-extrabold text-gray-950">{adminPosts.length}</p>
+            <p class="mt-0.5 text-xs text-gray-500">Synced from GitHub</p>
           </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" data-admin-filter="all" class="hk-admin-filter rounded-xl bg-[#C41E3A] px-3.5 py-2 text-xs font-bold text-white">
-              All ({adminPosts.length})
-            </button>
-            <button type="button" data-admin-filter="auto" class="hk-admin-filter rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700 hover:border-[#C41E3A]/40">
-              Auto / R2 Slot
-            </button>
-            <button type="button" data-admin-filter="featured" class="hk-admin-filter rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700 hover:border-[#C41E3A]/40">
-              Featured
-            </button>
+          <div class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-2xs">
+            <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">R2 Auto-Image</p>
+            <p class="mt-1 text-2xl font-extrabold text-[#C41E3A]">{autoR2Count}</p>
+            <p class="mt-0.5 text-xs text-gray-500">Managed via R2 Studio</p>
+          </div>
+          <div class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-2xs">
+            <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Featured / Drafts</p>
+            <p class="mt-1 text-2xl font-extrabold text-gray-950">
+              {featuredCount} <span class="text-sm font-semibold text-gray-400">/ {draftCount}</span>
+            </p>
+            <p class="mt-0.5 text-xs text-gray-500">Hero &amp; unpublished</p>
+          </div>
+          <div class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-2xs">
+            <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Image Output</p>
+            <p class="mt-1 text-lg font-extrabold text-gray-950">1200×675 WebP</p>
+            <p id="hk-r2-domain-label" class="mt-0.5 truncate text-xs text-gray-500">
+              {SITE.r2PublicUrl || 'Cloudflare R2 CDN'}
+            </p>
           </div>
         </div>
 
-        <!-- Posts List -->
-        <div id="hk-admin-posts" class="space-y-4">
-          {adminPosts.length === 0 && (
-            <div class="rounded-2xl border border-dashed border-gray-300 bg-white p-10 text-center">
-              <p class="text-base font-bold text-gray-900">No posts published yet</p>
-              <p class="mt-1.5 text-sm text-gray-600">
-                Add a <code class="rounded bg-gray-100 px-1.5 py-0.5 text-xs">.md</code> file inside <code class="rounded bg-gray-100 px-1.5 py-0.5 text-xs">src/content/posts/</code> on GitHub and push — your post will show up here for R2 image upload.
-              </p>
+        <!-- Search, Filter & View Controls -->
+        <div class="flex flex-col justify-between gap-3 rounded-2xl border border-gray-200/90 bg-white p-4 shadow-2xs lg:flex-row lg:items-center">
+          <div class="relative flex-1">
+            <svg class="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-gray-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path stroke-linecap="round" d="m21 21-4.35-4.35" />
+            </svg>
+            <input
+              id="hk-admin-search"
+              type="search"
+              placeholder="Search posts by title, slug, or #tag..."
+              class="w-full rounded-xl border border-gray-200 bg-gray-50 py-2.5 pr-4 pl-10 text-sm text-gray-900 focus:border-[#C41E3A] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-admin-filter="all" class="hk-admin-filter rounded-xl bg-[#C41E3A] px-3.5 py-2 text-xs font-bold text-white transition-colors">
+                All ({adminPosts.length})
+              </button>
+              <button type="button" data-admin-filter="auto" class="hk-admin-filter rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700 transition-colors hover:border-[#C41E3A]/40">
+                R2 Slots ({autoR2Count})
+              </button>
+              <button type="button" data-admin-filter="featured" class="hk-admin-filter rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700 transition-colors hover:border-[#C41E3A]/40">
+                Featured ({featuredCount})
+              </button>
+              <button type="button" data-admin-filter="draft" class="hk-admin-filter rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700 transition-colors hover:border-[#C41E3A]/40">
+                Drafts ({draftCount})
+              </button>
             </div>
-          )}
-          {adminPosts.map((post) => (
-            <div
-              data-slug={post.slug}
-              data-title={post.title.toLowerCase()}
-              data-tags={post.tags.join(',').toLowerCase()}
-              data-featured={String(post.featured)}
-              data-auto-image={String(!post.hasExplicitImage)}
-              class="hk-admin-row flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-xs transition-shadow hover:shadow-md sm:flex-row sm:items-center sm:justify-between"
+
+            <!-- Grid / List View Switcher -->
+            <div class="inline-flex rounded-xl border border-gray-200 bg-gray-50 p-1">
+              <button
+                type="button"
+                id="hk-view-grid"
+                aria-label="Grid view"
+                class="rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-gray-900 shadow-2xs"
+              >
+                Grid
+              </button>
+              <button
+                type="button"
+                id="hk-view-list"
+                aria-label="List view"
+                class="rounded-lg px-2.5 py-1 text-xs font-semibold text-gray-500 hover:text-gray-900"
+              >
+                List
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Posts Workspace -->
+        {adminPosts.length === 0 ? (
+          <div class="rounded-3xl border border-dashed border-gray-300 bg-white p-12 text-center shadow-2xs">
+            <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FDF2F4] text-[#C41E3A]">
+              <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+            </div>
+            <h2 class="mt-4 text-xl font-extrabold text-gray-950">No posts published yet</h2>
+            <p class="mx-auto mt-2 max-w-md text-sm text-gray-600">
+              Click <strong>New Post</strong> above to generate a ready-to-commit Markdown file and open GitHub in 1 click. Once deployed, upload your image right here!
+            </p>
+            <button
+              type="button"
+              onclick="document.getElementById('hk-new-post-open')?.click()"
+              class="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#C41E3A] px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#A0172F]"
             >
-              <div class="flex min-w-0 flex-1 items-start gap-4">
-                <!-- Live Thumbnail Preview -->
-                <div class="relative h-24 w-40 shrink-0 overflow-hidden rounded-xl border border-gray-200 bg-gray-100">
+              Create First Post
+            </button>
+          </div>
+        ) : (
+          <div id="hk-admin-posts" class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {adminPosts.map((post) => (
+              <article
+                data-slug={post.slug}
+                data-title={post.title.toLowerCase()}
+                data-tags={post.tags.join(',').toLowerCase()}
+                data-featured={String(post.featured)}
+                data-draft={String(post.draft)}
+                data-auto-image={String(!post.hasExplicitImage)}
+                class="hk-admin-row group flex flex-col overflow-hidden rounded-2xl border border-gray-200/90 bg-white shadow-xs transition-all duration-200 hover:shadow-md"
+              >
+                <!-- Drag & Drop Image Preview Zone -->
+                <div
+                  data-dropzone-for={post.slug}
+                  class="hk-dropzone relative aspect-video w-full shrink-0 overflow-hidden bg-gray-100 transition-all"
+                >
                   <img
                     src={post.imageUrl}
                     alt={post.title}
                     data-preview-for={post.slug}
                     onerror={`this.onerror=null;this.src='${SITE.defaultPostImage}';`}
-                    class="h-full w-full object-cover"
+                    class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                   />
-                </div>
 
-                <div class="min-w-0 flex-1">
-                  <div class="flex flex-wrap items-center gap-2 text-xs">
-                    <span class="font-semibold text-gray-500">{post.date}</span>
+                  <!-- Badges overlay -->
+                  <div class="pointer-events-none absolute top-3 left-3 flex flex-wrap gap-1.5">
                     {post.featured && (
-                      <span class="rounded-full bg-[#FDF2F4] px-2.5 py-0.5 text-[11px] font-bold text-[#C41E3A]">
+                      <span class="rounded-full bg-[#C41E3A] px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-white shadow-xs uppercase">
                         Featured
                       </span>
                     )}
                     {post.draft && (
-                      <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+                      <span class="rounded-full bg-amber-400 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-gray-950 shadow-xs uppercase">
                         Draft
                       </span>
                     )}
                     {!post.hasExplicitImage && (
-                      <span class="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
-                        Auto R2 Path
+                      <span class="rounded-full bg-gray-950/75 px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs">
+                        R2 Auto
                       </span>
                     )}
                   </div>
 
-                  <h3 class="mt-1 line-clamp-1 text-base font-bold text-gray-950">
+                  <!-- Hover / Drop overlay -->
+                  <label class="absolute inset-0 flex cursor-pointer flex-col items-center justify-center bg-gray-950/55 text-white opacity-0 backdrop-blur-[2px] transition-opacity duration-200 group-hover:opacity-100">
+                    <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4m0 0L8 8m4-4v12" />
+                    </svg>
+                    <span class="mt-1.5 text-xs font-bold">Drop image or click to upload</span>
+                    <span class="text-[10px] text-white/80">Auto-converts to 1200×675 WebP</span>
+                    <input
+                      type="file"
+                      accept="image/webp,image/jpeg,image/png"
+                      data-upload-slug={post.slug}
+                      class="sr-only"
+                    />
+                  </label>
+                </div>
+
+                <!-- Card Body -->
+                <div class="flex flex-1 flex-col p-4">
+                  <div class="flex items-center justify-between gap-2 text-[11px] font-medium text-gray-500">
+                    <span>{post.date} &bull; {post.readingTime}</span>
+                    <span class="truncate font-mono text-[10px] text-gray-400">/{post.slug}/</span>
+                  </div>
+
+                  <h3 class="mt-1.5 line-clamp-2 text-base leading-snug font-bold text-gray-950">
                     <a href={`/${post.slug}/`} target="_blank" class="hover:text-[#C41E3A]">
                       {post.title}
                     </a>
                   </h3>
 
-                  <p class="mt-0.5 truncate text-xs text-gray-500">
-                    /{post.slug}/ &bull; R2 key: <code class="rounded bg-gray-100 px-1.5 py-0.5">posts/{post.slug}.webp</code>
-                  </p>
+                  {post.tags.length > 0 && (
+                    <div class="mt-2.5 flex flex-wrap gap-1.5">
+                      {post.tags.slice(0, 3).map((tag) => (
+                        <span class="rounded-full bg-gray-100 px-2.5 py-0.5 text-[11px] font-medium text-gray-600">
+                          #{tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
 
                   <p
                     data-status-for={post.slug}
-                    class="mt-2 hidden text-xs font-semibold"
+                    class="mt-2.5 hidden rounded-lg px-2.5 py-1.5 text-xs font-semibold"
                   ></p>
-                </div>
-              </div>
 
-              <!-- Upload Controls -->
-              <div class="flex shrink-0 items-center gap-2">
-                <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#C41E3A] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#A0172F]">
-                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4m0 0L8 8m4-4v12" />
-                  </svg>
-                  <span>Upload Image (R2)</span>
-                  <input
-                    type="file"
-                    accept="image/webp,image/jpeg,image/png"
-                    data-upload-slug={post.slug}
-                    class="sr-only"
-                  />
-                </label>
-              </div>
-            </div>
-          ))}
-        </div>
+                  <!-- Action Footer -->
+                  <div class="mt-auto flex items-center justify-between gap-2 border-t border-gray-100 pt-3.5">
+                    <label class="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#C41E3A] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#A0172F]">
+                      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4m0 0L8 8m4-4v12" />
+                      </svg>
+                      <span>Upload to R2</span>
+                      <input
+                        type="file"
+                        accept="image/webp,image/jpeg,image/png"
+                        data-upload-slug={post.slug}
+                        class="sr-only"
+                      />
+                    </label>
+
+                    <button
+                      type="button"
+                      data-copy-url={`https://${SITE.domain}/${post.slug}/`}
+                      title="Copy post link"
+                      class="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-gray-600 transition-colors hover:border-[#C41E3A]/40 hover:text-[#C41E3A]"
+                    >
+                      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                        <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                      </svg>
+                    </button>
+
+                    <a
+                      href={`https://github.com/pawanprajapati23/hamarikahani/blob/main/src/content/posts/${post.slug}.md`}
+                      target="_blank"
+                      title="Edit on GitHub"
+                      class="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-gray-600 transition-colors hover:border-[#C41E3A]/40 hover:text-[#C41E3A]"
+                    >
+                      <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z" />
+                      </svg>
+                    </a>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
       </section>
     </main>
 
-    <script is:inline define:vars={{ defaultPostImage: SITE.defaultPostImage }}>
+    <!-- New Post Helper Modal -->
+    <div
+      id="hk-new-post-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="hk-new-post-title"
+      class="fixed inset-0 z-50 hidden items-center justify-center bg-gray-950/55 p-4 backdrop-blur-xs"
+    >
+      <div class="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-gray-200 bg-white p-6 shadow-2xl sm:p-7">
+        <div class="flex items-start justify-between gap-4 border-b border-gray-100 pb-4">
+          <div>
+            <span class="rounded-full bg-[#FDF2F4] px-2.5 py-0.5 text-[11px] font-bold text-[#C41E3A]">
+              1-Click GitHub Composer
+            </span>
+            <h2 id="hk-new-post-title" class="mt-2 text-xl font-extrabold text-gray-950">
+              Create New Post
+            </h2>
+          </div>
+          <button
+            id="hk-new-post-close"
+            type="button"
+            class="rounded-xl bg-gray-100 px-3 py-1.5 text-xs font-bold text-gray-600 hover:bg-gray-200"
+          >
+            Close
+          </button>
+        </div>
+
+        <form id="hk-new-post-form" class="mt-5 space-y-4">
+          <div>
+            <label for="np-title" class="mb-1 block text-xs font-bold text-gray-700 uppercase">Title</label>
+            <input
+              id="np-title"
+              type="text"
+              required
+              placeholder="e.g. Salman Khan's Latest Viral Video Sparks Fan Frenzy"
+              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm focus:border-[#C41E3A] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label for="np-slug" class="mb-1 block text-xs font-bold text-gray-700 uppercase">URL Slug</label>
+              <input
+                id="np-slug"
+                type="text"
+                required
+                placeholder="salman-viral-video"
+                class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 font-mono text-xs focus:border-[#C41E3A] focus:bg-white focus:outline-none"
+              />
+            </div>
+            <div>
+              <label for="np-tags" class="mb-1 block text-xs font-bold text-gray-700 uppercase">Tags (comma separated)</label>
+              <input
+                id="np-tags"
+                type="text"
+                placeholder="Bollywood, Viral"
+                class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm focus:border-[#C41E3A] focus:bg-white focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="np-desc" class="mb-1 block text-xs font-bold text-gray-700 uppercase">Short Description (SEO)</label>
+            <input
+              id="np-desc"
+              type="text"
+              required
+              placeholder="2 line summary for Google & homepage card..."
+              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm focus:border-[#C41E3A] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label for="np-body" class="mb-1 block text-xs font-bold text-gray-700 uppercase">Article Content (Markdown)</label>
+            <textarea
+              id="np-body"
+              rows="5"
+              placeholder="Write your story here..."
+              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2.5 text-sm focus:border-[#C41E3A] focus:bg-white focus:outline-none"
+            ></textarea>
+          </div>
+
+          <label class="inline-flex items-center gap-2 text-xs font-semibold text-gray-700">
+            <input id="np-featured" type="checkbox" class="h-4 w-4 rounded accent-[#C41E3A]" />
+            <span>Mark as Featured Hero Story</span>
+          </label>
+
+          <div class="flex flex-wrap items-center gap-2.5 border-t border-gray-100 pt-4">
+            <button
+              type="submit"
+              class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#C41E3A] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#A0172F]"
+            >
+              <span>Open on GitHub to Publish &rarr;</span>
+            </button>
+            <button
+              id="np-copy-md"
+              type="button"
+              class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-xs font-bold text-gray-700 hover:bg-gray-100"
+            >
+              Copy Markdown
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Floating Toast -->
+    <div
+      id="hk-toast"
+      class="pointer-events-none fixed right-5 bottom-5 z-50 hidden rounded-xl bg-gray-950 px-4 py-3 text-xs font-semibold text-white shadow-xl"
+      role="status"
+    ></div>
+
+    <script is:inline define:vars={{ defaultPostImage: SITE.defaultPostImage, githubRepoNewBase }}>
       (() => {
         const STORAGE_KEY = 'hk_admin_token';
         const loginCard = document.getElementById('hk-admin-login-card');
         const dashboard = document.getElementById('hk-admin-dashboard');
         const loginForm = document.getElementById('hk-admin-login-form');
         const passwordInput = document.getElementById('hk-admin-password');
+        const togglePwBtn = document.getElementById('hk-toggle-pw');
         const loginError = document.getElementById('hk-login-error');
         const localPreviewBtn = document.getElementById('hk-local-preview-btn');
         const logoutBtn = document.getElementById('hk-admin-logout');
+        const newPostOpenBtn = document.getElementById('hk-new-post-open');
         const statusPill = document.getElementById('hk-r2-status-pill');
+        const statusDot = document.getElementById('hk-r2-status-dot');
+        const statusText = document.getElementById('hk-r2-status-text');
         const envBanner = document.getElementById('hk-env-banner');
+        const toastEl = document.getElementById('hk-toast');
 
         let activeToken = sessionStorage.getItem(STORAGE_KEY) || '';
         let readOnlyPreview = false;
+        let toastTimer = null;
+
+        function showToast(msg) {
+          if (!toastEl) return;
+          toastEl.textContent = msg;
+          toastEl.classList.remove('hidden');
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 3200);
+        }
+
+        togglePwBtn?.addEventListener('click', () => {
+          if (!passwordInput) return;
+          passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+        });
 
         function showError(msg) {
           if (!loginError) return;
@@ -267,36 +579,43 @@ const adminPosts = posts.map((post) => ({
           loginCard?.classList.add('hidden');
           dashboard?.classList.remove('hidden');
           logoutBtn?.classList.remove('hidden');
+          logoutBtn?.classList.add('inline-flex');
+          newPostOpenBtn?.classList.remove('hidden');
+          newPostOpenBtn?.classList.add('inline-flex');
 
-          if (statusPill) {
+          if (statusPill && statusDot && statusText) {
             statusPill.classList.remove('hidden');
+            statusPill.classList.add('inline-flex');
             if (r2Info.localPreview) {
-              statusPill.textContent = 'Local Preview (No R2 API)';
-              statusPill.className = 'inline-flex rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800';
+              statusPill.className = 'inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800';
+              statusDot.className = 'h-2 w-2 rounded-full bg-amber-500';
+              statusText.textContent = 'Local Preview';
             } else if (r2Info.r2Bound) {
-              statusPill.textContent = 'R2 Connected';
-              statusPill.className = 'inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700';
+              statusPill.className = 'inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700';
+              statusDot.className = 'h-2 w-2 rounded-full bg-emerald-500 animate-pulse';
+              statusText.textContent = 'R2 Connected';
             } else {
-              statusPill.textContent = 'R2 Binding Missing';
-              statusPill.className = 'inline-flex rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700';
+              statusPill.className = 'inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700';
+              statusDot.className = 'h-2 w-2 rounded-full bg-red-500';
+              statusText.textContent = 'R2 Binding Missing';
             }
           }
 
           if (envBanner) {
             if (r2Info.localPreview) {
               envBanner.className = 'rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900 sm:text-sm';
-              envBanner.textContent = 'Local astro dev server detected: UI preview is active, and live R2 uploads work once deployed on Cloudflare Pages with MEDIA_BUCKET + ADMIN_PASSWORD.';
+              envBanner.textContent = 'Local preview mode: UI is active; live R2 uploads run on Cloudflare Pages.';
               envBanner.classList.remove('hidden');
             } else if (!r2Info.r2Bound) {
               const keysText = Array.isArray(r2Info.envKeys) && r2Info.envKeys.length
                 ? ` Detected env keys: [${r2Info.envKeys.join(', ')}].`
                 : '';
               envBanner.className = 'rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800 sm:text-sm';
-              envBanner.textContent = `Cloudflare R2 binding "MEDIA_BUCKET" is not attached to this deployment.${keysText} Add MEDIA_BUCKET under Pages → Settings → Bindings (Production & Preview) and redeploy.`;
+              envBanner.textContent = `R2 binding "MEDIA_BUCKET" is missing.${keysText}`;
               envBanner.classList.remove('hidden');
             } else {
               envBanner.className = 'rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800 sm:text-sm';
-              envBanner.textContent = `Ready! Images are auto-converted to 1200×675 WebP and uploaded straight to R2${r2Info.r2PublicUrl ? ` (${r2Info.r2PublicUrl})` : ''}.`;
+              envBanner.textContent = `Connected to Cloudflare R2${r2Info.r2PublicUrl ? ` (${r2Info.r2PublicUrl})` : ''}. Drag & drop any JPG/PNG/WebP onto a post card to publish its image instantly.`;
               envBanner.classList.remove('hidden');
             }
           }
@@ -309,7 +628,6 @@ const adminPosts = posts.map((post) => ({
               headers: { Authorization: `Bearer ${token}` },
             });
             if (res.status === 404) {
-              // Running on local static/dev server without Pages Functions
               localPreviewBtn?.classList.remove('hidden');
               return { status: 'no-api' };
             }
@@ -337,7 +655,7 @@ const adminPosts = posts.map((post) => ({
             sessionStorage.setItem(STORAGE_KEY, token);
             setDashboardVisible(result.data);
           } else if (result.status === 'no-api') {
-            showError('Cloudflare Pages Function (/api/verify-admin) is only active on Cloudflare Pages. Use Local Preview Mode below to inspect the UI.');
+            showError('R2 upload API is only active on Cloudflare Pages. Use Local Preview Mode below to inspect the UI.');
           } else {
             showError(result.error);
           }
@@ -354,7 +672,6 @@ const adminPosts = posts.map((post) => ({
           window.location.reload();
         });
 
-        // Auto-verify stored session token
         if (activeToken) {
           verifyToken(activeToken).then((result) => {
             if (result.status === 'ok') {
@@ -364,7 +681,6 @@ const adminPosts = posts.map((post) => ({
             }
           });
         } else {
-          // Check if API exists so local preview button shows immediately on astro dev
           fetch('/api/verify-admin', { method: 'POST' })
             .then((r) => {
               if (r.status === 404) localPreviewBtn?.classList.remove('hidden');
@@ -409,10 +725,58 @@ const adminPosts = posts.map((post) => ({
           const el = document.querySelector(`[data-status-for="${slug}"]`);
           if (!el) return;
           el.textContent = text;
-          el.classList.remove('hidden', 'text-gray-600', 'text-emerald-700', 'text-red-600');
-          el.classList.add(
-            tone === 'ok' ? 'text-emerald-700' : tone === 'err' ? 'text-red-600' : 'text-gray-600'
-          );
+          el.className = 'mt-2.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold ';
+          el.className +=
+            tone === 'ok'
+              ? 'bg-emerald-50 text-emerald-700'
+              : tone === 'err'
+                ? 'bg-red-50 text-red-700'
+                : 'bg-gray-100 text-gray-700';
+        }
+
+        async function handleUploadFile(slug, file) {
+          if (!slug || !file) return;
+          if (readOnlyPreview) {
+            setRowStatus(slug, 'Local Preview Mode: deploy on Cloudflare Pages to upload to R2.', 'err');
+            return;
+          }
+
+          try {
+            setRowStatus(slug, 'Optimizing to 1200×675 WebP...', 'info');
+            const webpFile = await convertToWebp16x9(file);
+            const kb = Math.max(1, Math.round(webpFile.size / 1024));
+
+            setRowStatus(slug, `Uploading ${kb} KB to R2...`, 'info');
+            const formData = new FormData();
+            formData.append('slug', slug);
+            formData.append('file', webpFile);
+
+            const res = await fetch('/api/upload-image', {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${activeToken}` },
+              body: formData,
+            });
+            const data = await res.json();
+
+            if (!res.ok || !data.ok) {
+              setRowStatus(slug, data.error || 'Upload failed.', 'err');
+              return;
+            }
+
+            const preview = document.querySelector(`[data-preview-for="${slug}"]`);
+            if (preview && data.url) {
+              preview.onerror = () => {
+                preview.onerror = null;
+                preview.src = defaultPostImage;
+              };
+              preview.src = `${data.url}?t=${Date.now()}`;
+            }
+
+            setRowStatus(slug, `Live on R2 (${kb} KB)`, 'ok');
+            showToast(`Uploaded ${slug}.webp (${kb} KB) to R2`);
+          } catch {
+            setRowStatus(slug, 'Upload failed. Check network or R2 settings.', 'err');
+          }
         }
 
         document.querySelectorAll('[data-upload-slug]').forEach((input) => {
@@ -420,57 +784,49 @@ const adminPosts = posts.map((post) => ({
             const fileInput = e.target;
             const file = fileInput.files?.[0];
             const slug = fileInput.getAttribute('data-upload-slug');
-            if (!file || !slug) return;
+            if (file && slug) await handleUploadFile(slug, file);
+            fileInput.value = '';
+          });
+        });
 
-            if (readOnlyPreview) {
-              setRowStatus(slug, 'Local Preview Mode: deploy on Cloudflare Pages to upload to R2.', 'err');
-              fileInput.value = '';
-              return;
-            }
+        // Drag and drop on any post preview zone
+        document.querySelectorAll('[data-dropzone-for]').forEach((zone) => {
+          const slug = zone.getAttribute('data-dropzone-for');
+          zone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            zone.classList.add('ring-4', 'ring-[#C41E3A]');
+          });
+          zone.addEventListener('dragleave', () => {
+            zone.classList.remove('ring-4', 'ring-[#C41E3A]');
+          });
+          zone.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            zone.classList.remove('ring-4', 'ring-[#C41E3A]');
+            const file = e.dataTransfer?.files?.[0];
+            if (file && slug) await handleUploadFile(slug, file);
+          });
+        });
 
+        // Copy link buttons
+        document.querySelectorAll('[data-copy-url]').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const url = btn.getAttribute('data-copy-url') || '';
             try {
-              setRowStatus(slug, 'Optimizing to 1200×675 WebP...', 'info');
-              const webpFile = await convertToWebp16x9(file);
-
-              setRowStatus(slug, `Uploading (${Math.round(webpFile.size / 1024)} KB) to R2...`, 'info');
-              const formData = new FormData();
-              formData.append('slug', slug);
-              formData.append('file', webpFile);
-
-              const res = await fetch('/api/upload-image', {
-                method: 'POST',
-                headers: { Authorization: `Bearer ${activeToken}` },
-                body: formData,
-              });
-              const data = await res.json();
-
-              if (!res.ok || !data.ok) {
-                setRowStatus(slug, data.error || 'Upload failed.', 'err');
-                return;
-              }
-
-              const preview = document.querySelector(`[data-preview-for="${slug}"]`);
-              if (preview && data.url) {
-                preview.onerror = () => {
-                  preview.onerror = null;
-                  preview.src = defaultPostImage;
-                };
-                preview.src = `${data.url}?t=${Date.now()}`;
-              }
-
-              setRowStatus(slug, `Uploaded to R2: ${data.url}`, 'ok');
-            } catch (err) {
-              setRowStatus(slug, 'Upload failed. Check network or R2 configuration.', 'err');
-            } finally {
-              fileInput.value = '';
+              await navigator.clipboard.writeText(url);
+              showToast(`Copied: ${url}`);
+            } catch {
+              showToast(url);
             }
           });
         });
 
-        // Search & filter in admin
+        // Search, Filter & Grid/List view
         const searchInput = document.getElementById('hk-admin-search');
         const filterBtns = document.querySelectorAll('.hk-admin-filter');
         const rows = document.querySelectorAll('.hk-admin-row');
+        const postsContainer = document.getElementById('hk-admin-posts');
+        const viewGridBtn = document.getElementById('hk-view-grid');
+        const viewListBtn = document.getElementById('hk-view-list');
         let currentFilter = 'all';
 
         function applyFilters() {
@@ -480,12 +836,14 @@ const adminPosts = posts.map((post) => ({
             const slug = row.getAttribute('data-slug') || '';
             const tags = row.getAttribute('data-tags') || '';
             const isFeatured = row.getAttribute('data-featured') === 'true';
+            const isDraft = row.getAttribute('data-draft') === 'true';
             const isAuto = row.getAttribute('data-auto-image') === 'true';
 
             const matchesQuery = !q || title.includes(q) || slug.includes(q) || tags.includes(q);
             const matchesTab =
               currentFilter === 'all' ||
               (currentFilter === 'featured' && isFeatured) ||
+              (currentFilter === 'draft' && isDraft) ||
               (currentFilter === 'auto' && isAuto);
 
             row.classList.toggle('hidden', !(matchesQuery && matchesTab));
@@ -499,11 +857,113 @@ const adminPosts = posts.map((post) => ({
             filterBtns.forEach((b) => {
               const active = b === btn;
               b.className = active
-                ? 'hk-admin-filter rounded-xl bg-[#C41E3A] px-3.5 py-2 text-xs font-bold text-white'
-                : 'hk-admin-filter rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700 hover:border-[#C41E3A]/40';
+                ? 'hk-admin-filter rounded-xl bg-[#C41E3A] px-3.5 py-2 text-xs font-bold text-white transition-colors'
+                : 'hk-admin-filter rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700 transition-colors hover:border-[#C41E3A]/40';
             });
             applyFilters();
           });
+        });
+
+        viewGridBtn?.addEventListener('click', () => {
+          if (!postsContainer) return;
+          postsContainer.className = 'grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3';
+          rows.forEach((r) => r.classList.remove('sm:flex-row'));
+          document.querySelectorAll('.hk-dropzone').forEach((z) => {
+            z.classList.remove('sm:w-56');
+            z.classList.add('w-full');
+          });
+          viewGridBtn.className = 'rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-gray-900 shadow-2xs';
+          viewListBtn.className = 'rounded-lg px-2.5 py-1 text-xs font-semibold text-gray-500 hover:text-gray-900';
+        });
+
+        viewListBtn?.addEventListener('click', () => {
+          if (!postsContainer) return;
+          postsContainer.className = 'grid grid-cols-1 gap-4';
+          rows.forEach((r) => r.classList.add('sm:flex-row'));
+          document.querySelectorAll('.hk-dropzone').forEach((z) => {
+            z.classList.remove('w-full');
+            z.classList.add('sm:w-56');
+          });
+          viewListBtn.className = 'rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-gray-900 shadow-2xs';
+          viewGridBtn.className = 'rounded-lg px-2.5 py-1 text-xs font-semibold text-gray-500 hover:text-gray-900';
+        });
+
+        // New Post GitHub Composer Modal
+        const npModal = document.getElementById('hk-new-post-modal');
+        const npClose = document.getElementById('hk-new-post-close');
+        const npForm = document.getElementById('hk-new-post-form');
+        const npTitle = document.getElementById('np-title');
+        const npSlug = document.getElementById('np-slug');
+        const npTags = document.getElementById('np-tags');
+        const npDesc = document.getElementById('np-desc');
+        const npBody = document.getElementById('np-body');
+        const npFeatured = document.getElementById('np-featured');
+        const npCopyBtn = document.getElementById('np-copy-md');
+
+        let slugEditedManually = false;
+        npSlug?.addEventListener('input', () => {
+          slugEditedManually = true;
+        });
+
+        npTitle?.addEventListener('input', () => {
+          if (slugEditedManually || !npSlug) return;
+          npSlug.value = (npTitle.value || '')
+            .toLowerCase()
+            .replace(/[^a-z0-9\s-]/g, '')
+            .trim()
+            .replace(/\s+/g, '-')
+            .slice(0, 80);
+        });
+
+        function buildMarkdownPayload() {
+          const title = (npTitle?.value || 'Untitled Story').replace(/"/g, '\\"').trim();
+          const desc = (npDesc?.value || 'Latest update on Hamari Kahani.').replace(/"/g, '\\"').trim();
+          const today = new Date().toISOString().slice(0, 10);
+          const tagsArr = (npTags?.value || 'Trending')
+            .split(',')
+            .map((t) => t.trim())
+            .filter(Boolean)
+            .map((t) => `"${t.replace(/"/g, '\\"')}"`);
+          const featured = Boolean(npFeatured?.checked);
+          const body = (npBody?.value || 'Write your story here...').trim();
+
+          return `---\ntitle: "${title}"\ndescription: "${desc}"\npubDate: ${today}\ntags: [${tagsArr.join(', ')}]\nfeatured: ${featured}\ndraft: false\n---\n\n${body}\n`;
+        }
+
+        newPostOpenBtn?.addEventListener('click', () => {
+          npModal?.classList.remove('hidden');
+          npModal?.classList.add('flex');
+          npTitle?.focus();
+        });
+
+        npClose?.addEventListener('click', () => {
+          npModal?.classList.add('hidden');
+          npModal?.classList.remove('flex');
+        });
+
+        npModal?.addEventListener('click', (e) => {
+          if (e.target === npModal) {
+            npModal.classList.add('hidden');
+            npModal.classList.remove('flex');
+          }
+        });
+
+        npCopyBtn?.addEventListener('click', async () => {
+          const md = buildMarkdownPayload();
+          await navigator.clipboard.writeText(md);
+          showToast('Markdown copied to clipboard!');
+        });
+
+        npForm?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const rawSlug = (npSlug?.value || 'new-story')
+            .toLowerCase()
+            .replace(/[^a-z0-9-]/g, '-')
+            .replace(/^-+|-+$/g, '');
+          const filename = `${rawSlug || 'new-story'}.md`;
+          const md = buildMarkdownPayload();
+          const url = `${githubRepoNewBase}?filename=${encodeURIComponent(filename)}&value=${encodeURIComponent(md)}`;
+          window.open(url, '_blank', 'noopener');
         });
       })();
     </script>
