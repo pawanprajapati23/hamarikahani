@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPublishedPosts, getTrendingPosts } from '../utils/posts';
+
+const allPosts = await getPublishedPosts();
+const trending = getTrendingPosts(allPosts, 3);
+---
+
+<BaseLayout
+  title="Page Not Found"
+  description="The page you are looking for on Hamari Kahani could not be found."
+  noindex={true}
+>
+  <div class="mx-auto max-w-3xl px-4 py-16 text-center sm:px-6 lg:px-8">
+    <div class="rounded-3xl border border-gray-200/80 bg-white p-8 shadow-sm sm:p-12">
+      <span class="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FDF2F4] text-2xl font-extrabold text-[#C41E3A]">
+        404
+      </span>
+      <h1 class="mt-5 text-3xl font-extrabold tracking-tight text-gray-950 sm:text-4xl">
+        Yeh Kahani Yahan Nahi Mili!
+      </h1>
+      <p class="mx-auto mt-3 max-w-md text-sm leading-relaxed text-gray-600 sm:text-base">
+        The story or page you’re looking for may have moved, been renamed, or never existed. Catch up on what’s trending right now.
+      </p>
+
+      <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+        <a
+          href="/"
+          class="inline-flex items-center rounded-xl bg-[#C41E3A] px-6 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#A0172F]"
+        >
+          Back to Homepage
+        </a>
+        <a
+          href="/contact/"
+          class="inline-flex items-center rounded-xl border border-gray-200 bg-gray-50 px-6 py-3 text-sm font-bold text-gray-700 transition-colors hover:border-[#C41E3A]/40 hover:text-[#C41E3A]"
+        >
+          Contact Us
+        </a>
+      </div>
+
+      {trending.length > 0 && (
+        <div class="mt-10 border-t border-gray-100 pt-8 text-left">
+          <h2 class="mb-4 text-xs font-bold tracking-wider text-gray-400 uppercase">
+            Trending on Hamari Kahani
+          </h2>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {trending.map((post) => (
+              <a
+                href={`/${post.id}/`}
+                class="rounded-2xl border border-gray-100 bg-gray-50 p-4 transition-colors hover:border-[#C41E3A]/30 hover:bg-[#FDF2F4]/60"
+              >
+                {post.data.tags[0] && (
+                  <span class="text-[11px] font-bold text-[#C41E3A]">
+                    #{post.data.tags[0]}
+                  </span>
+                )}
+                <p class="mt-1 line-clamp-2 text-sm font-bold text-gray-900">
+                  {post.data.title}
+                </p>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </div>
+</BaseLayout>

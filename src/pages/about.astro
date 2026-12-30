@@ -1,0 +1,59 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+
+<BaseLayout
+  title="About Us"
+  description="Learn about Hamari Kahani — India's independent digital desk for Bollywood controversies, social media drama, box office insights, and viral pop culture."
+>
+  <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
+    <div class="rounded-3xl border border-gray-200/80 bg-white p-6 shadow-sm sm:p-10">
+      <span class="inline-flex items-center rounded-full bg-[#FDF2F4] px-3.5 py-1 text-xs font-bold tracking-wide text-[#C41E3A] uppercase">
+        About {SITE.name}
+      </span>
+
+      <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-gray-950 sm:text-4xl">
+        Unfiltered Stories Behind India’s Biggest Trending Headlines
+      </h1>
+
+      <p class="mt-4 text-base leading-relaxed text-gray-600 sm:text-lg">
+        Welcome to <strong>{SITE.name}</strong> ({SITE.domain}) — a modern Indian pop-culture and entertainment publication built for readers who want the full story beyond cryptic Instagram captions and PR-filtered press releases.
+      </p>
+
+      <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
+        <div class="rounded-2xl border border-gray-100 bg-gray-50 p-5">
+          <h2 class="text-sm font-extrabold text-gray-950">Bollywood Pulse</h2>
+          <p class="mt-2 text-sm leading-relaxed text-gray-600">
+            Award-night fallout, casting shakeups, insider vs. outsider debates, and industry dynamics explained clearly.
+          </p>
+        </div>
+        <div class="rounded-2xl border border-gray-100 bg-gray-50 p-5">
+          <h2 class="text-sm font-extrabold text-gray-950">Social Media Radar</h2>
+          <p class="mt-2 text-sm leading-relaxed text-gray-600">
+            Tracking viral podcast clips, creator callouts, and fan wars across X, Instagram, Reddit, and YouTube.
+          </p>
+        </div>
+        <div class="rounded-2xl border border-gray-100 bg-gray-50 p-5">
+          <h2 class="text-sm font-extrabold text-gray-950">Box Office Reality</h2>
+          <p class="mt-2 text-sm leading-relaxed text-gray-600">
+            Breaking down opening weekend collections, festive clashes, and trade estimates without inflated hype.
+          </p>
+        </div>
+      </div>
+
+      <div class="mt-8 space-y-4 border-t border-gray-100 pt-8 text-sm leading-relaxed text-gray-700 sm:text-base">
+        <h2 class="text-xl font-bold text-gray-950">Our Editorial Approach</h2>
+        <p>
+          Indian entertainment and internet culture move fast — a thirty-second clip can spark a nationwide conversation before evening prime time. At {SITE.name}, our desk curates timelines, checks public statements, and separates genuine buzz from manufactured stunts.
+        </p>
+        <p>
+          Have a tip, a correction, or a collaboration inquiry? Reach out anytime via our{' '}
+          <a href="/contact/" class="font-semibold text-[#C41E3A] hover:underline">
+            Contact page
+          </a>.
+        </p>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

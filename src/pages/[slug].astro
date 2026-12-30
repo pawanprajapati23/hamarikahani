@@ -1,0 +1,155 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import Sidebar from '../components/Sidebar.astro';
+import AdBanner from '../components/AdBanner.astro';
+import { SITE } from '../config/site';
+import {
+  getPublishedPosts,
+  getRelatedPosts,
+  resolvePostImage,
+  formatDate,
+  calculateReadingTime,
+} from '../utils/posts';
+
+export async function getStaticPaths() {
+  const posts = await getPublishedPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post, allPosts: posts },
+  }));
+}
+
+const { post, allPosts } = Astro.props;
+const { Content } = await render(post);
+
+const readingTime = calculateReadingTime(post.body);
+const relatedPosts = getRelatedPosts(post, allPosts, 3);
+const imageUrl = resolvePostImage(post);
+const primaryTag = post.data.tags[0];
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  image={imageUrl}
+  article={{
+    pubDate: post.data.pubDate,
+    tags: post.data.tags,
+  }}
+>
+  <div class="mx-auto max-w-[1360px] px-4 py-8 sm:px-6 lg:px-8">
+    <!-- Breadcrumbs -->
+    <nav aria-label="Breadcrumb" class="mb-6 flex flex-wrap items-center gap-2 text-xs font-medium text-gray-500">
+      <a href="/" class="transition-colors hover:text-[#C41E3A]">Home</a>
+      <span aria-hidden="true">/</span>
+      <span class="line-clamp-1 text-gray-700">{post.data.title}</span>
+    </nav>
+
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <!-- Article Column -->
+      <article class="lg:col-span-8 xl:col-span-9">
+        <div class="overflow-hidden rounded-3xl border border-gray-200/80 bg-white p-5 shadow-sm sm:p-8 lg:p-10">
+          <!-- Meta -->
+          <div class="mb-4 flex flex-wrap items-center gap-3 text-xs font-semibold">
+            {primaryTag && (
+              <span class="rounded-full bg-[#C41E3A] px-3.5 py-1 text-white">
+                #{primaryTag}
+              </span>
+            )}
+            <time datetime={post.data.pubDate.toISOString()} class="text-gray-500">
+              Published {formatDate(post.data.pubDate)}
+            </time>
+            <span class="text-gray-300" aria-hidden="true">•</span>
+            <span class="text-gray-500">{readingTime}</span>
+          </div>
+
+          <!-- Title & Intro -->
+          <h1 class="mb-4 text-2xl leading-tight font-extrabold tracking-tight text-gray-950 sm:text-4xl">
+            {post.data.title}
+          </h1>
+          <p class="mb-6 text-base leading-relaxed text-gray-600 sm:text-lg">
+            {post.data.description}
+          </p>
+
+          <!-- Featured Image -->
+          <figure class="mb-8 overflow-hidden rounded-2xl bg-gray-100 shadow-xs">
+            <Image
+              src={imageUrl}
+              alt={post.data.title}
+              width={1200}
+              height={675}
+              loading="eager"
+              onerror={`this.onerror=null;this.src='${SITE.defaultPostImage}';`}
+              class="aspect-video w-full object-cover"
+            />
+          </figure>
+
+          <!-- Article Body -->
+          <div id="hk-article-body" class="prose-hk">
+            <Content />
+          </div>
+
+          <!-- Mid-Article Ad Placeholder (relocated halfway through paragraphs) -->
+          <div id="hk-mid-ad-source" class="my-8">
+            <AdBanner variant="in-article" />
+          </div>
+
+          <!-- Tags -->
+          {post.data.tags.length > 0 && (
+            <div class="mt-8 flex flex-wrap items-center gap-2 border-t border-gray-100 pt-6">
+              <span class="mr-1 text-xs font-bold tracking-wider text-gray-500 uppercase">
+                Tags:
+              </span>
+              {post.data.tags.map((tag) => (
+                <span class="rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-medium text-gray-700">
+                  #{tag}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <!-- Related Posts -->
+        {relatedPosts.length > 0 && (
+          <section aria-labelledby="related-heading" class="mt-12">
+            <div class="mb-6 flex items-center gap-3 border-b border-gray-200 pb-3.5">
+              <span class="h-6 w-1.5 rounded-full bg-[#C41E3A]" aria-hidden="true"></span>
+              <h2 id="related-heading" class="text-xl font-extrabold tracking-tight text-gray-950">
+                More Stories
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {relatedPosts.map((related) => (
+                <PostCard post={related} />
+              ))}
+            </div>
+          </section>
+        )}
+      </article>
+
+      <!-- Sidebar -->
+      <div class="lg:col-span-4 xl:col-span-3">
+        <Sidebar posts={allPosts} />
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  // Places the reusable mid-article AdBanner halfway through the article paragraphs.
+  (() => {
+    const body = document.getElementById('hk-article-body');
+    const adSource = document.getElementById('hk-mid-ad-source');
+    if (!body || !adSource) return;
+
+    const paragraphs = body.querySelectorAll(':scope > p');
+    if (paragraphs.length >= 4) {
+      const midParagraph = paragraphs[Math.floor(paragraphs.length / 2) - 1];
+      midParagraph.insertAdjacentElement('afterend', adSource);
+    }
+  })();
+</script>

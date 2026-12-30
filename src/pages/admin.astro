@@ -1,0 +1,494 @@
+---
+import '../styles/global.css';
+import SEO from '../components/SEO.astro';
+import { SITE } from '../config/site';
+import {
+  getAllPostsForAdmin,
+  resolvePostImage,
+  formatDate,
+} from '../utils/posts';
+
+const posts = await getAllPostsForAdmin();
+
+const adminPosts = posts.map((post) => ({
+  slug: post.id,
+  title: post.data.title,
+  date: formatDate(post.data.pubDate),
+  tags: post.data.tags,
+  featured: post.data.featured,
+  draft: post.data.draft,
+  hasExplicitImage: Boolean(post.data.image && post.data.image.trim().length > 0),
+  imageUrl: resolvePostImage(post),
+}));
+---
+
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <SEO
+      title="Admin Media Manager"
+      description="Hamari Kahani R2 image upload dashboard."
+      noindex={true}
+    />
+  </head>
+  <body class="min-h-screen bg-[#F8F9FA] text-gray-900">
+    <!-- Top Bar -->
+    <header class="sticky top-0 z-30 border-b border-gray-200 bg-white/95 backdrop-blur-md">
+      <div class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+        <div class="flex items-center gap-3">
+          <a href="/" class="flex h-9 w-9 items-center justify-center rounded-xl bg-[#C41E3A] text-xs font-extrabold text-white">
+            HK
+          </a>
+          <div>
+            <h1 class="text-base font-extrabold tracking-tight text-gray-950 sm:text-lg">
+              {SITE.name} — R2 Media Admin
+            </h1>
+            <p class="text-xs text-gray-500">
+              Upload or replace post images directly in Cloudflare R2
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <span
+            id="hk-r2-status-pill"
+            class="hidden rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-semibold text-gray-600 sm:inline-flex"
+          >
+            Checking status...
+          </span>
+          <a
+            href="/"
+            class="rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 transition-colors hover:border-[#C41E3A]/40 hover:text-[#C41E3A]"
+          >
+            View Site
+          </a>
+          <button
+            id="hk-admin-logout"
+            type="button"
+            class="hidden rounded-xl bg-gray-100 px-3.5 py-2 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-200"
+          >
+            Lock
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <!-- Login Gate -->
+      <section id="hk-admin-login-card" class="mx-auto max-w-md rounded-3xl border border-gray-200 bg-white p-7 shadow-sm">
+        <span class="inline-flex rounded-full bg-[#FDF2F4] px-3 py-1 text-xs font-bold text-[#C41E3A]">
+          Protected Workspace
+        </span>
+        <h2 class="mt-3 text-2xl font-extrabold text-gray-950">Admin Sign In</h2>
+        <p class="mt-1.5 text-sm text-gray-600">
+          Enter your Cloudflare Pages <code class="rounded bg-gray-100 px-1.5 py-0.5 text-xs">ADMIN_PASSWORD</code> to upload images to R2.
+        </p>
+
+        <form id="hk-admin-login-form" class="mt-5 space-y-4">
+          <div>
+            <label for="hk-admin-password" class="mb-1.5 block text-xs font-bold tracking-wide text-gray-700 uppercase">
+              Admin Password
+            </label>
+            <input
+              id="hk-admin-password"
+              type="password"
+              required
+              placeholder="Enter admin password"
+              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-900 focus:border-[#C41E3A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C41E3A]/20"
+            />
+          </div>
+
+          <p id="hk-login-error" class="hidden rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-medium text-red-700"></p>
+
+          <button
+            type="submit"
+            class="w-full rounded-xl bg-[#C41E3A] px-5 py-2.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#A0172F]"
+          >
+            Unlock Media Manager
+          </button>
+
+          <button
+            id="hk-local-preview-btn"
+            type="button"
+            class="hidden w-full rounded-xl border border-gray-200 bg-gray-50 px-5 py-2 text-xs font-semibold text-gray-600 hover:bg-gray-100"
+          >
+            Continue in Local Preview Mode (Read-Only)
+          </button>
+        </form>
+      </section>
+
+      <!-- Admin Dashboard -->
+      <section id="hk-admin-dashboard" class="hidden space-y-6">
+        <!-- Info Banner -->
+        <div id="hk-env-banner" class="hidden rounded-2xl border px-4 py-3 text-xs font-medium sm:text-sm"></div>
+
+        <!-- Controls -->
+        <div class="flex flex-col justify-between gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-xs sm:flex-row sm:items-center">
+          <div class="relative flex-1">
+            <input
+              id="hk-admin-search"
+              type="search"
+              placeholder="Search posts by title, slug, or tag..."
+              class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-900 focus:border-[#C41E3A] focus:bg-white focus:outline-none"
+            />
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-admin-filter="all" class="hk-admin-filter rounded-xl bg-[#C41E3A] px-3.5 py-2 text-xs font-bold text-white">
+              All ({adminPosts.length})
+            </button>
+            <button type="button" data-admin-filter="auto" class="hk-admin-filter rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700 hover:border-[#C41E3A]/40">
+              Auto / R2 Slot
+            </button>
+            <button type="button" data-admin-filter="featured" class="hk-admin-filter rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700 hover:border-[#C41E3A]/40">
+              Featured
+            </button>
+          </div>
+        </div>
+
+        <!-- Posts List -->
+        <div id="hk-admin-posts" class="space-y-4">
+          {adminPosts.map((post) => (
+            <div
+              data-slug={post.slug}
+              data-title={post.title.toLowerCase()}
+              data-tags={post.tags.join(',').toLowerCase()}
+              data-featured={String(post.featured)}
+              data-auto-image={String(!post.hasExplicitImage)}
+              class="hk-admin-row flex flex-col gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-xs transition-shadow hover:shadow-md sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div class="flex min-w-0 flex-1 items-start gap-4">
+                <!-- Live Thumbnail Preview -->
+                <div class="relative h-24 w-40 shrink-0 overflow-hidden rounded-xl border border-gray-200 bg-gray-100">
+                  <img
+                    src={post.imageUrl}
+                    alt={post.title}
+                    data-preview-for={post.slug}
+                    onerror={`this.onerror=null;this.src='${SITE.defaultPostImage}';`}
+                    class="h-full w-full object-cover"
+                  />
+                </div>
+
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="font-semibold text-gray-500">{post.date}</span>
+                    {post.featured && (
+                      <span class="rounded-full bg-[#FDF2F4] px-2.5 py-0.5 text-[11px] font-bold text-[#C41E3A]">
+                        Featured
+                      </span>
+                    )}
+                    {post.draft && (
+                      <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">
+                        Draft
+                      </span>
+                    )}
+                    {!post.hasExplicitImage && (
+                      <span class="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
+                        Auto R2 Path
+                      </span>
+                    )}
+                  </div>
+
+                  <h3 class="mt-1 line-clamp-1 text-base font-bold text-gray-950">
+                    <a href={`/${post.slug}/`} target="_blank" class="hover:text-[#C41E3A]">
+                      {post.title}
+                    </a>
+                  </h3>
+
+                  <p class="mt-0.5 truncate text-xs text-gray-500">
+                    /{post.slug}/ &bull; R2 key: <code class="rounded bg-gray-100 px-1.5 py-0.5">posts/{post.slug}.webp</code>
+                  </p>
+
+                  <p
+                    data-status-for={post.slug}
+                    class="mt-2 hidden text-xs font-semibold"
+                  ></p>
+                </div>
+              </div>
+
+              <!-- Upload Controls -->
+              <div class="flex shrink-0 items-center gap-2">
+                <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#C41E3A] px-4 py-2.5 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#A0172F]">
+                  <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4m0 0L8 8m4-4v12" />
+                  </svg>
+                  <span>Upload Image (R2)</span>
+                  <input
+                    type="file"
+                    accept="image/webp,image/jpeg,image/png"
+                    data-upload-slug={post.slug}
+                    class="sr-only"
+                  />
+                </label>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+    </main>
+
+    <script is:inline define:vars={{ defaultPostImage: SITE.defaultPostImage }}>
+      (() => {
+        const STORAGE_KEY = 'hk_admin_token';
+        const loginCard = document.getElementById('hk-admin-login-card');
+        const dashboard = document.getElementById('hk-admin-dashboard');
+        const loginForm = document.getElementById('hk-admin-login-form');
+        const passwordInput = document.getElementById('hk-admin-password');
+        const loginError = document.getElementById('hk-login-error');
+        const localPreviewBtn = document.getElementById('hk-local-preview-btn');
+        const logoutBtn = document.getElementById('hk-admin-logout');
+        const statusPill = document.getElementById('hk-r2-status-pill');
+        const envBanner = document.getElementById('hk-env-banner');
+
+        let activeToken = sessionStorage.getItem(STORAGE_KEY) || '';
+        let readOnlyPreview = false;
+
+        function showError(msg) {
+          if (!loginError) return;
+          loginError.textContent = msg;
+          loginError.classList.remove('hidden');
+        }
+
+        function setDashboardVisible(r2Info) {
+          loginCard?.classList.add('hidden');
+          dashboard?.classList.remove('hidden');
+          logoutBtn?.classList.remove('hidden');
+
+          if (statusPill) {
+            statusPill.classList.remove('hidden');
+            if (r2Info.localPreview) {
+              statusPill.textContent = 'Local Preview (No R2 API)';
+              statusPill.className = 'inline-flex rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800';
+            } else if (r2Info.r2Bound) {
+              statusPill.textContent = 'R2 Connected';
+              statusPill.className = 'inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700';
+            } else {
+              statusPill.textContent = 'R2 Binding Missing';
+              statusPill.className = 'inline-flex rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700';
+            }
+          }
+
+          if (envBanner) {
+            if (r2Info.localPreview) {
+              envBanner.className = 'rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900 sm:text-sm';
+              envBanner.textContent = 'Local astro dev server detected: UI preview is active, and live R2 uploads work once deployed on Cloudflare Pages with MEDIA_BUCKET + ADMIN_PASSWORD.';
+              envBanner.classList.remove('hidden');
+            } else if (!r2Info.r2Bound) {
+              envBanner.className = 'rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800 sm:text-sm';
+              envBanner.textContent = 'Cloudflare R2 binding "MEDIA_BUCKET" is not attached yet. Add it in Cloudflare Pages → Settings → Functions → R2 bucket bindings.';
+              envBanner.classList.remove('hidden');
+            } else {
+              envBanner.className = 'rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800 sm:text-sm';
+              envBanner.textContent = `Ready! Images are auto-converted to 1200×675 WebP and uploaded straight to R2${r2Info.r2PublicUrl ? ` (${r2Info.r2PublicUrl})` : ''}.`;
+              envBanner.classList.remove('hidden');
+            }
+          }
+        }
+
+        async function verifyToken(token) {
+          try {
+            const res = await fetch('/api/verify-admin', {
+              method: 'POST',
+              headers: { Authorization: `Bearer ${token}` },
+            });
+            if (res.status === 404) {
+              // Running on local static/dev server without Pages Functions
+              localPreviewBtn?.classList.remove('hidden');
+              return { status: 'no-api' };
+            }
+            const data = await res.json();
+            if (!res.ok || !data.ok) {
+              return { status: 'error', error: data.error || 'Authentication failed.' };
+            }
+            return { status: 'ok', data };
+          } catch {
+            localPreviewBtn?.classList.remove('hidden');
+            return { status: 'no-api' };
+          }
+        }
+
+        loginForm?.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          loginError?.classList.add('hidden');
+          const token = (passwordInput?.value || '').trim();
+          if (!token) return;
+
+          const result = await verifyToken(token);
+          if (result.status === 'ok') {
+            activeToken = token;
+            readOnlyPreview = false;
+            sessionStorage.setItem(STORAGE_KEY, token);
+            setDashboardVisible(result.data);
+          } else if (result.status === 'no-api') {
+            showError('Cloudflare Pages Function (/api/verify-admin) is only active on Cloudflare Pages. Use Local Preview Mode below to inspect the UI.');
+          } else {
+            showError(result.error);
+          }
+        });
+
+        localPreviewBtn?.addEventListener('click', () => {
+          readOnlyPreview = true;
+          setDashboardVisible({ localPreview: true });
+        });
+
+        logoutBtn?.addEventListener('click', () => {
+          sessionStorage.removeItem(STORAGE_KEY);
+          activeToken = '';
+          window.location.reload();
+        });
+
+        // Auto-verify stored session token
+        if (activeToken) {
+          verifyToken(activeToken).then((result) => {
+            if (result.status === 'ok') {
+              setDashboardVisible(result.data);
+            } else {
+              sessionStorage.removeItem(STORAGE_KEY);
+            }
+          });
+        } else {
+          // Check if API exists so local preview button shows immediately on astro dev
+          fetch('/api/verify-admin', { method: 'POST' })
+            .then((r) => {
+              if (r.status === 404) localPreviewBtn?.classList.remove('hidden');
+            })
+            .catch(() => localPreviewBtn?.classList.remove('hidden'));
+        }
+
+        // Convert any uploaded image into a 1200x675 16:9 WebP in the browser
+        async function convertToWebp16x9(file) {
+          const bitmap = await createImageBitmap(file);
+          const targetW = 1200;
+          const targetH = 675;
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return file;
+
+          const srcRatio = bitmap.width / bitmap.height;
+          const targetRatio = targetW / targetH;
+          let sx = 0, sy = 0, sw = bitmap.width, sh = bitmap.height;
+
+          if (srcRatio > targetRatio) {
+            sw = bitmap.height * targetRatio;
+            sx = (bitmap.width - sw) / 2;
+          } else if (srcRatio < targetRatio) {
+            sh = bitmap.width / targetRatio;
+            sy = (bitmap.height - sh) / 2;
+          }
+
+          ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, targetW, targetH);
+          bitmap.close();
+
+          const blob = await new Promise((resolve) =>
+            canvas.toBlob((b) => resolve(b), 'image/webp', 0.86)
+          );
+          if (!blob) return file;
+          return new File([blob], 'upload.webp', { type: 'image/webp' });
+        }
+
+        function setRowStatus(slug, text, tone) {
+          const el = document.querySelector(`[data-status-for="${slug}"]`);
+          if (!el) return;
+          el.textContent = text;
+          el.classList.remove('hidden', 'text-gray-600', 'text-emerald-700', 'text-red-600');
+          el.classList.add(
+            tone === 'ok' ? 'text-emerald-700' : tone === 'err' ? 'text-red-600' : 'text-gray-600'
+          );
+        }
+
+        document.querySelectorAll('[data-upload-slug]').forEach((input) => {
+          input.addEventListener('change', async (e) => {
+            const fileInput = e.target;
+            const file = fileInput.files?.[0];
+            const slug = fileInput.getAttribute('data-upload-slug');
+            if (!file || !slug) return;
+
+            if (readOnlyPreview) {
+              setRowStatus(slug, 'Local Preview Mode: deploy on Cloudflare Pages to upload to R2.', 'err');
+              fileInput.value = '';
+              return;
+            }
+
+            try {
+              setRowStatus(slug, 'Optimizing to 1200×675 WebP...', 'info');
+              const webpFile = await convertToWebp16x9(file);
+
+              setRowStatus(slug, `Uploading (${Math.round(webpFile.size / 1024)} KB) to R2...`, 'info');
+              const formData = new FormData();
+              formData.append('slug', slug);
+              formData.append('file', webpFile);
+
+              const res = await fetch('/api/upload-image', {
+                method: 'POST',
+                headers: { Authorization: `Bearer ${activeToken}` },
+                body: formData,
+              });
+              const data = await res.json();
+
+              if (!res.ok || !data.ok) {
+                setRowStatus(slug, data.error || 'Upload failed.', 'err');
+                return;
+              }
+
+              const preview = document.querySelector(`[data-preview-for="${slug}"]`);
+              if (preview && data.url) {
+                preview.onerror = () => {
+                  preview.onerror = null;
+                  preview.src = defaultPostImage;
+                };
+                preview.src = `${data.url}?t=${Date.now()}`;
+              }
+
+              setRowStatus(slug, `Uploaded to R2: ${data.url}`, 'ok');
+            } catch (err) {
+              setRowStatus(slug, 'Upload failed. Check network or R2 configuration.', 'err');
+            } finally {
+              fileInput.value = '';
+            }
+          });
+        });
+
+        // Search & filter in admin
+        const searchInput = document.getElementById('hk-admin-search');
+        const filterBtns = document.querySelectorAll('.hk-admin-filter');
+        const rows = document.querySelectorAll('.hk-admin-row');
+        let currentFilter = 'all';
+
+        function applyFilters() {
+          const q = (searchInput?.value || '').trim().toLowerCase();
+          rows.forEach((row) => {
+            const title = row.getAttribute('data-title') || '';
+            const slug = row.getAttribute('data-slug') || '';
+            const tags = row.getAttribute('data-tags') || '';
+            const isFeatured = row.getAttribute('data-featured') === 'true';
+            const isAuto = row.getAttribute('data-auto-image') === 'true';
+
+            const matchesQuery = !q || title.includes(q) || slug.includes(q) || tags.includes(q);
+            const matchesTab =
+              currentFilter === 'all' ||
+              (currentFilter === 'featured' && isFeatured) ||
+              (currentFilter === 'auto' && isAuto);
+
+            row.classList.toggle('hidden', !(matchesQuery && matchesTab));
+          });
+        }
+
+        searchInput?.addEventListener('input', applyFilters);
+        filterBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            currentFilter = btn.getAttribute('data-admin-filter') || 'all';
+            filterBtns.forEach((b) => {
+              const active = b === btn;
+              b.className = active
+                ? 'hk-admin-filter rounded-xl bg-[#C41E3A] px-3.5 py-2 text-xs font-bold text-white'
+                : 'hk-admin-filter rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700 hover:border-[#C41E3A]/40';
+            });
+            applyFilters();
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>

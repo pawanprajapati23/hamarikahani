@@ -1,0 +1,66 @@
+---
+/**
+ * Reusable AdBanner placeholder for Monetag / Adsterra / display ad networks.
+ * Variants:
+ * - 'header': 728x90 responsive leaderboard
+ * - 'sidebar': 300x250 medium rectangle
+ * - 'in-article': responsive native/banner inside articles
+ */
+export interface Props {
+  variant?: 'header' | 'sidebar' | 'in-article';
+  label?: string;
+  className?: string;
+}
+
+const {
+  variant = 'in-article',
+  label = 'Advertisement',
+  className = '',
+} = Astro.props;
+
+const variantConfig = {
+  header: {
+    container: 'min-h-[90px] w-full max-w-[728px] mx-auto',
+    dimensions: '728 × 90 Leaderboard',
+    networkHint: 'Monetag / Adsterra Header Slot',
+  },
+  sidebar: {
+    container: 'min-h-[250px] w-full max-w-[300px] mx-auto',
+    dimensions: '300 × 250 Medium Rectangle',
+    networkHint: 'Monetag / Adsterra Sidebar Slot',
+  },
+  'in-article': {
+    container: 'min-h-[120px] w-full',
+    dimensions: 'Responsive In-Article Native / Banner',
+    networkHint: 'Monetag / Adsterra Mid-Article Slot',
+  },
+} as const;
+
+const cfg = variantConfig[variant];
+---
+
+<aside
+  aria-label={label}
+  data-ad-variant={variant}
+  class={`rounded-xl border border-dashed border-gray-300 bg-gray-50/90 p-3 text-center transition-colors ${className}`}
+>
+  <div class="mb-2 flex items-center justify-center gap-2">
+    <span class="h-px w-6 bg-gray-300" aria-hidden="true"></span>
+    <span class="text-[10px] font-semibold tracking-widest text-gray-400 uppercase">
+      {label}
+    </span>
+    <span class="h-px w-6 bg-gray-300" aria-hidden="true"></span>
+  </div>
+
+  <!--
+    MONETAG / ADSTERRA INTEGRATION:
+    Replace the placeholder div below with your Monetag or Adsterra
+    async script tag / banner container for this placement.
+  -->
+  <div
+    class={`flex flex-col items-center justify-center rounded-lg bg-white/80 px-4 py-3 text-gray-400 shadow-2xs ring-1 ring-gray-200/70 ${cfg.container}`}
+  >
+    <span class="text-xs font-semibold text-gray-500">{cfg.networkHint}</span>
+    <span class="mt-1 text-[11px] text-gray-400">{cfg.dimensions}</span>
+  </div>
+</aside>

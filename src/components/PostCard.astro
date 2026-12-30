@@ -1,0 +1,73 @@
+---
+import { Image } from 'astro:assets';
+import { SITE } from '../config/site';
+import {
+  resolvePostImage,
+  formatDate,
+  calculateReadingTime,
+  type PostEntry,
+} from '../utils/posts';
+
+export interface Props {
+  post: PostEntry;
+}
+
+const { post } = Astro.props;
+const readingTime = calculateReadingTime(post.body);
+const postUrl = `/${post.id}/`;
+const imageUrl = resolvePostImage(post);
+const primaryTag = post.data.tags[0];
+---
+
+<article
+  data-post-tags={post.data.tags.map((t) => t.toLowerCase()).join(',')}
+  class="hk-post-card group flex h-full flex-col overflow-hidden rounded-2xl border border-gray-200/80 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg"
+>
+  <a href={postUrl} class="relative block aspect-video overflow-hidden bg-gray-100">
+    <Image
+      src={imageUrl}
+      alt={post.data.title}
+      width={800}
+      height={450}
+      onerror={`this.onerror=null;this.src='${SITE.defaultPostImage}';`}
+      class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+    />
+    {primaryTag && (
+      <span class="absolute top-3 left-3 inline-flex items-center rounded-full bg-[#C41E3A] px-3 py-1 text-[11px] font-semibold tracking-wide text-white shadow-sm">
+        #{primaryTag}
+      </span>
+    )}
+  </a>
+
+  <div class="flex flex-1 flex-col p-5">
+    <div class="mb-2.5 flex items-center gap-2 text-xs font-medium text-gray-500">
+      <time datetime={post.data.pubDate.toISOString()}>
+        {formatDate(post.data.pubDate)}
+      </time>
+      <span aria-hidden="true" class="text-gray-300">•</span>
+      <span>{readingTime}</span>
+    </div>
+
+    <h3 class="mb-2.5 line-clamp-2 text-lg leading-snug font-bold text-gray-900 transition-colors group-hover:text-[#C41E3A]">
+      <a href={postUrl} class="focus:outline-none">
+        {post.data.title}
+      </a>
+    </h3>
+
+    <p class="mb-4 line-clamp-3 flex-1 text-sm leading-relaxed text-gray-600">
+      {post.data.description}
+    </p>
+
+    <div class="mt-auto border-t border-gray-100 pt-3">
+      <a
+        href={postUrl}
+        class="inline-flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#C41E3A] uppercase transition-colors hover:text-[#A0172F]"
+      >
+        Read Story
+        <svg class="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-1" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</article>

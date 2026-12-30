@@ -1,0 +1,172 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCard from '../components/PostCard.astro';
+import Sidebar from '../components/Sidebar.astro';
+import { SITE } from '../config/site';
+import {
+  getPublishedPosts,
+  getFeaturedPost,
+  getPopularTags,
+  resolvePostImage,
+  formatDate,
+  calculateReadingTime,
+} from '../utils/posts';
+
+const allPosts = await getPublishedPosts();
+const featuredPost = getFeaturedPost(allPosts);
+const featuredImage = featuredPost ? resolvePostImage(featuredPost) : SITE.defaultPostImage;
+const filterTags = getPopularTags(allPosts, 6);
+---
+
+<BaseLayout title={SITE.name} description={SITE.description}>
+  <div class="mx-auto max-w-[1360px] px-4 py-8 sm:px-6 lg:px-8">
+    <!-- Hero Featured Post -->
+    {featuredPost && (
+      <section aria-label="Featured Story" class="mb-12">
+        <article class="group overflow-hidden rounded-3xl border border-gray-200/80 bg-white shadow-sm transition-shadow duration-300 hover:shadow-xl">
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            <!-- Hero Image -->
+            <a
+              href={`/${featuredPost.id}/`}
+              class="relative block aspect-video overflow-hidden bg-gray-100 lg:col-span-7 lg:aspect-auto lg:min-h-[420px]"
+            >
+              <Image
+                src={featuredImage}
+                alt={featuredPost.data.title}
+                width={1200}
+                height={675}
+                loading="eager"
+                onerror={`this.onerror=null;this.src='${SITE.defaultPostImage}';`}
+                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <span class="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-[#C41E3A] px-3.5 py-1.5 text-xs font-bold tracking-wide text-white shadow-md">
+                <span class="h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true"></span>
+                Featured Story
+              </span>
+            </a>
+
+            <!-- Hero Content -->
+            <div class="flex flex-col justify-center p-6 sm:p-8 lg:col-span-5 lg:p-10">
+              <div class="mb-3 flex flex-wrap items-center gap-2.5 text-xs font-semibold">
+                {featuredPost.data.tags[0] && (
+                  <span class="rounded-full bg-[#FDF2F4] px-3 py-1 text-[#C41E3A]">
+                    #{featuredPost.data.tags[0]}
+                  </span>
+                )}
+                <time datetime={featuredPost.data.pubDate.toISOString()} class="text-gray-500">
+                  {formatDate(featuredPost.data.pubDate)}
+                </time>
+                <span class="text-gray-300" aria-hidden="true">•</span>
+                <span class="text-gray-500">{calculateReadingTime(featuredPost.body)}</span>
+              </div>
+
+              <h1 class="mb-4 text-2xl leading-tight font-extrabold tracking-tight text-gray-950 transition-colors group-hover:text-[#C41E3A] sm:text-3xl lg:text-[32px]">
+                <a href={`/${featuredPost.id}/`}>
+                  {featuredPost.data.title}
+                </a>
+              </h1>
+
+              <p class="mb-6 line-clamp-3 text-base leading-relaxed text-gray-600">
+                {featuredPost.data.description}
+              </p>
+
+              <div>
+                <a
+                  href={`/${featuredPost.id}/`}
+                  class="inline-flex items-center gap-2 rounded-xl bg-[#C41E3A] px-6 py-3 text-sm font-bold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#A0172F] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#C41E3A]/40"
+                >
+                  Read More
+                  <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+    )}
+
+    <!-- Main Grid + Sticky Sidebar -->
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+      <!-- Main Content Column -->
+      <section aria-labelledby="latest-heading" class="lg:col-span-8 xl:col-span-9">
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-gray-200 pb-3.5">
+          <div class="flex items-center gap-3">
+            <span class="h-7 w-1.5 rounded-full bg-[#C41E3A]" aria-hidden="true"></span>
+            <h2 id="latest-heading" class="text-xl font-extrabold tracking-tight text-gray-950 sm:text-2xl">
+              Latest Stories
+            </h2>
+          </div>
+
+          <!-- Quick Tag Filter Pills -->
+          {filterTags.length > 0 && (
+            <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter stories by topic">
+              <button
+                type="button"
+                data-hk-filter="all"
+                aria-pressed="true"
+                class="hk-filter-btn rounded-full bg-[#C41E3A] px-3 py-1 text-xs font-semibold text-white transition-colors"
+              >
+                All
+              </button>
+              {filterTags.map((tag) => (
+                <button
+                  type="button"
+                  data-hk-filter={tag.name.toLowerCase()}
+                  aria-pressed="false"
+                  class="hk-filter-btn rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-semibold text-gray-600 transition-colors hover:border-[#C41E3A]/40 hover:text-[#C41E3A]"
+                >
+                  #{tag.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div id="hk-posts-grid" class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {allPosts.map((post) => (
+            <PostCard post={post} />
+          ))}
+        </div>
+      </section>
+
+      <!-- Desktop Sticky Sidebar -->
+      <div class="lg:col-span-4 xl:col-span-3">
+        <Sidebar posts={allPosts} desktopOnly={true} />
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const buttons = document.querySelectorAll('.hk-filter-btn');
+    const cards = document.querySelectorAll('.hk-post-card');
+    if (!buttons.length || !cards.length) return;
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const selected = btn.getAttribute('data-hk-filter') || 'all';
+
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.setAttribute('aria-pressed', String(active));
+          b.className = active
+            ? 'hk-filter-btn rounded-full bg-[#C41E3A] px-3 py-1 text-xs font-semibold text-white transition-colors'
+            : 'hk-filter-btn rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-semibold text-gray-600 transition-colors hover:border-[#C41E3A]/40 hover:text-[#C41E3A]';
+        });
+
+        cards.forEach((card) => {
+          if (selected === 'all') {
+            card.classList.remove('hidden');
+            return;
+          }
+          const tags = (card.getAttribute('data-post-tags') || '').split(',');
+          card.classList.toggle('hidden', !tags.includes(selected));
+        });
+      });
+    });
+  })();
+</script>
