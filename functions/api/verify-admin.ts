@@ -41,9 +41,14 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     return json({ ok: false, error: 'Invalid admin password.' }, 401);
   }
 
+  const safeEnvKeys = Object.keys(env).filter(
+    (k) => !/pass|secret|token|key/i.test(k)
+  );
+
   return json({
     ok: true,
     r2Bound: Boolean(env.MEDIA_BUCKET),
     r2PublicUrl: (env.R2_PUBLIC_URL || '').replace(/\/$/, ''),
+    envKeys: safeEnvKeys,
   });
 }

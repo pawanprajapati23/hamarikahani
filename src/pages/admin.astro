@@ -288,8 +288,11 @@ const adminPosts = posts.map((post) => ({
               envBanner.textContent = 'Local astro dev server detected: UI preview is active, and live R2 uploads work once deployed on Cloudflare Pages with MEDIA_BUCKET + ADMIN_PASSWORD.';
               envBanner.classList.remove('hidden');
             } else if (!r2Info.r2Bound) {
+              const keysText = Array.isArray(r2Info.envKeys) && r2Info.envKeys.length
+                ? ` Detected env keys: [${r2Info.envKeys.join(', ')}].`
+                : '';
               envBanner.className = 'rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800 sm:text-sm';
-              envBanner.textContent = 'Cloudflare R2 binding "MEDIA_BUCKET" is not attached yet. Add it in Cloudflare Pages → Settings → Functions → R2 bucket bindings.';
+              envBanner.textContent = `Cloudflare R2 binding "MEDIA_BUCKET" is not attached to this deployment.${keysText} Add MEDIA_BUCKET under Pages → Settings → Bindings (Production & Preview) and redeploy.`;
               envBanner.classList.remove('hidden');
             } else {
               envBanner.className = 'rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800 sm:text-sm';
