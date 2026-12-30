@@ -20,13 +20,12 @@ const adminPosts = posts.map((post) => ({
   tags: post.data.tags,
   featured: post.data.featured,
   draft: post.data.draft,
-  hasExplicitImage: Boolean(post.data.image && post.data.image.trim().length > 0),
   imageUrl: resolvePostImage(post),
 }));
 
 const featuredCount = adminPosts.filter((p) => p.featured).length;
 const draftCount = adminPosts.filter((p) => p.draft).length;
-const autoR2Count = adminPosts.filter((p) => !p.hasExplicitImage).length;
+const publishedCount = adminPosts.length - draftCount;
 const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/main/src/content/posts';
 ---
 
@@ -34,8 +33,8 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
 <html lang="en-IN">
   <head>
     <SEO
-      title="Studio Admin"
-      description="Hamari Kahani R2 Media Studio & Post Manager."
+      title="Admin"
+      description="Hamari Kahani Admin."
       noindex={true}
     />
   </head>
@@ -54,14 +53,9 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
             />
           </a>
           <div class="hidden border-l border-gray-200 pl-3.5 sm:block">
-            <div class="flex items-center gap-2">
-              <span class="text-sm font-extrabold tracking-tight text-gray-950">Media Studio</span>
-              <span class="rounded-md bg-[#FDF2F4] px-2 py-0.5 text-[10px] font-bold tracking-wider text-[#C41E3A] uppercase">
-                R2
-              </span>
-            </div>
+            <span class="text-sm font-extrabold tracking-tight text-gray-950">Admin</span>
             <p class="text-[11px] text-gray-500">
-              Drag &amp; drop post images straight to Cloudflare R2
+              Posts &amp; Media
             </p>
           </div>
         </div>
@@ -136,41 +130,22 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
             </div>
 
             <h1 class="mt-8 text-2xl leading-tight font-extrabold tracking-tight sm:text-3xl">
-              Editorial &amp; R2 Media Studio
+              Hamari Kahani
             </h1>
-            <p class="mt-3 text-sm leading-relaxed text-gray-300">
-              Your private workspace to draft stories for GitHub and push instant 1200×675 WebP images straight to Cloudflare R2.
+            <p class="mt-2.5 text-sm leading-relaxed text-gray-300">
+              Private editorial workspace.
             </p>
-
-            <ul class="mt-7 space-y-3 text-xs font-medium text-gray-200">
-              <li class="flex items-center gap-2.5">
-                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#C41E3A]/25 text-[#FB7185]">✓</span>
-                <span>Auto 16:9 WebP compression in browser</span>
-              </li>
-              <li class="flex items-center gap-2.5">
-                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#C41E3A]/25 text-[#FB7185]">✓</span>
-                <span>Direct Cloudflare R2 CDN publishing</span>
-              </li>
-              <li class="flex items-center gap-2.5">
-                <span class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#C41E3A]/25 text-[#FB7185]">✓</span>
-                <span>1-Click GitHub post composer</span>
-              </li>
-            </ul>
           </div>
 
           <div class="relative mt-10 border-t border-white/10 pt-5 text-xs text-gray-400">
             <p class="font-semibold text-gray-200">{SITE.owner}</p>
-            <p class="mt-0.5">{SITE.domain} &bull; Private Workspace</p>
+            <p class="mt-0.5">{SITE.domain}</p>
           </div>
         </div>
 
         <!-- Right Login Form Panel -->
         <div class="flex flex-col justify-center p-8 sm:p-10 md:col-span-7">
-          <div class="mb-6 flex items-center justify-between">
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-[#FDF2F4] px-3 py-1 text-[11px] font-bold tracking-wide text-[#C41E3A] uppercase">
-              <span class="h-1.5 w-1.5 rounded-full bg-[#C41E3A]"></span>
-              Admin Access
-            </span>
+          <div class="mb-6 flex items-center justify-end">
             <a
               href="/"
               class="text-xs font-semibold text-gray-500 transition-colors hover:text-[#C41E3A]"
@@ -180,16 +155,16 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
           </div>
 
           <h2 class="text-2xl font-extrabold tracking-tight text-gray-950 sm:text-3xl">
-            Welcome back
+            Sign in
           </h2>
           <p class="mt-1.5 text-sm text-gray-500">
-            Enter your admin password to unlock your studio.
+            Enter your password to continue.
           </p>
 
           <form id="hk-admin-login-form" class="mt-7 space-y-5">
             <div>
               <label for="hk-admin-password" class="mb-2 block text-xs font-bold tracking-wider text-gray-700 uppercase">
-                Studio Password
+                Password
               </label>
               <div class="relative">
                 <span class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-gray-400">
@@ -227,19 +202,21 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
               type="submit"
               class="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C41E3A] px-5 py-3.5 text-sm font-bold text-white shadow-sm transition-all hover:-translate-y-0.5 hover:bg-[#A0172F] hover:shadow-md focus:outline-none focus:ring-4 focus:ring-[#C41E3A]/25"
             >
-              <span id="hk-login-submit-text">Sign In to Studio</span>
+              <span id="hk-login-submit-text">Sign In</span>
               <svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                 <path fill-rule="evenodd" d="M3 10a.75.75 0 01.75-.75h10.638L10.23 5.29a.75.75 0 111.04-1.08l5.5 5.25a.75.75 0 010 1.08l-5.5 5.25a.75.75 0 11-1.04-1.08l4.158-3.96H3.75A.75.75 0 013 10z" clip-rule="evenodd" />
               </svg>
             </button>
 
-            <button
-              id="hk-local-preview-btn"
-              type="button"
-              class="hidden w-full rounded-xl border border-gray-200 bg-gray-50 px-5 py-2.5 text-xs font-semibold text-gray-600 transition-colors hover:bg-gray-100"
-            >
-              Open Local Preview Mode (Read-Only)
-            </button>
+            {import.meta.env.DEV && (
+              <button
+                id="hk-dev-preview-btn"
+                type="button"
+                class="w-full rounded-xl border border-gray-200 bg-gray-50 px-5 py-2.5 text-xs font-semibold text-gray-600 transition-colors hover:bg-gray-100"
+              >
+                Preview Dashboard (Local Dev Only)
+              </button>
+            )}
           </form>
         </div>
       </div>
@@ -256,26 +233,18 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
           <div class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-2xs">
             <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Total Posts</p>
             <p class="mt-1 text-2xl font-extrabold text-gray-950">{adminPosts.length}</p>
-            <p class="mt-0.5 text-xs text-gray-500">Synced from GitHub</p>
           </div>
           <div class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-2xs">
-            <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">R2 Auto-Image</p>
-            <p class="mt-1 text-2xl font-extrabold text-[#C41E3A]">{autoR2Count}</p>
-            <p class="mt-0.5 text-xs text-gray-500">Managed via R2 Studio</p>
+            <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Published</p>
+            <p class="mt-1 text-2xl font-extrabold text-[#C41E3A]">{publishedCount}</p>
           </div>
           <div class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-2xs">
-            <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Featured / Drafts</p>
-            <p class="mt-1 text-2xl font-extrabold text-gray-950">
-              {featuredCount} <span class="text-sm font-semibold text-gray-400">/ {draftCount}</span>
-            </p>
-            <p class="mt-0.5 text-xs text-gray-500">Hero &amp; unpublished</p>
+            <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Featured</p>
+            <p class="mt-1 text-2xl font-extrabold text-gray-950">{featuredCount}</p>
           </div>
           <div class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-2xs">
-            <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Image Output</p>
-            <p class="mt-1 text-lg font-extrabold text-gray-950">1200×675 WebP</p>
-            <p id="hk-r2-domain-label" class="mt-0.5 truncate text-xs text-gray-500">
-              {SITE.r2PublicUrl || 'Cloudflare R2 CDN'}
-            </p>
+            <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Drafts</p>
+            <p class="mt-1 text-2xl font-extrabold text-gray-950">{draftCount}</p>
           </div>
         </div>
 
@@ -299,8 +268,8 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
               <button type="button" data-admin-filter="all" class="hk-admin-filter rounded-xl bg-[#C41E3A] px-3.5 py-2 text-xs font-bold text-white transition-colors">
                 All ({adminPosts.length})
               </button>
-              <button type="button" data-admin-filter="auto" class="hk-admin-filter rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700 transition-colors hover:border-[#C41E3A]/40">
-                R2 Slots ({autoR2Count})
+              <button type="button" data-admin-filter="published" class="hk-admin-filter rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700 transition-colors hover:border-[#C41E3A]/40">
+                Published ({publishedCount})
               </button>
               <button type="button" data-admin-filter="featured" class="hk-admin-filter rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700 transition-colors hover:border-[#C41E3A]/40">
                 Featured ({featuredCount})
@@ -340,9 +309,9 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
               </svg>
             </div>
-            <h2 class="mt-4 text-xl font-extrabold text-gray-950">No posts published yet</h2>
+            <h2 class="mt-4 text-xl font-extrabold text-gray-950">No posts yet</h2>
             <p class="mx-auto mt-2 max-w-md text-sm text-gray-600">
-              Click <strong>New Post</strong> above to generate a ready-to-commit Markdown file and open GitHub in 1 click. Once deployed, upload your image right here!
+              Click <strong>New Post</strong> to create your first article.
             </p>
             <button
               type="button"
@@ -361,7 +330,6 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
                 data-tags={post.tags.join(',').toLowerCase()}
                 data-featured={String(post.featured)}
                 data-draft={String(post.draft)}
-                data-auto-image={String(!post.hasExplicitImage)}
                 class="hk-admin-row group flex flex-col overflow-hidden rounded-2xl border border-gray-200/90 bg-white shadow-xs transition-all duration-200 hover:shadow-md"
               >
                 <!-- Drag & Drop Image Preview Zone -->
@@ -389,11 +357,6 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
                         Draft
                       </span>
                     )}
-                    {!post.hasExplicitImage && (
-                      <span class="rounded-full bg-gray-950/75 px-2.5 py-0.5 text-[10px] font-semibold text-white backdrop-blur-xs">
-                        R2 Auto
-                      </span>
-                    )}
                   </div>
 
                   <!-- Hover / Drop overlay -->
@@ -401,8 +364,7 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
                     <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4m0 0L8 8m4-4v12" />
                     </svg>
-                    <span class="mt-1.5 text-xs font-bold">Drop image or click to upload</span>
-                    <span class="text-[10px] text-white/80">Auto-converts to 1200×675 WebP</span>
+                    <span class="mt-1.5 text-xs font-bold">Upload Image</span>
                     <input
                       type="file"
                       accept="image/webp,image/jpeg,image/png"
@@ -446,7 +408,7 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
                       <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4m0 0L8 8m4-4v12" />
                       </svg>
-                      <span>Upload to R2</span>
+                      <span>Upload Image</span>
                       <input
                         type="file"
                         accept="image/webp,image/jpeg,image/png"
@@ -497,14 +459,9 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
     >
       <div class="max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-gray-200 bg-white p-6 shadow-2xl sm:p-7">
         <div class="flex items-start justify-between gap-4 border-b border-gray-100 pb-4">
-          <div>
-            <span class="rounded-full bg-[#FDF2F4] px-2.5 py-0.5 text-[11px] font-bold text-[#C41E3A]">
-              1-Click GitHub Composer
-            </span>
-            <h2 id="hk-new-post-title" class="mt-2 text-xl font-extrabold text-gray-950">
-              Create New Post
-            </h2>
-          </div>
+          <h2 id="hk-new-post-title" class="text-xl font-extrabold text-gray-950">
+            New Post
+          </h2>
           <button
             id="hk-new-post-close"
             type="button"
@@ -600,7 +557,7 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
       role="status"
     ></div>
 
-    <script is:inline define:vars={{ defaultPostImage: SITE.defaultPostImage, githubRepoNewBase }}>
+    <script is:inline define:vars={{ defaultPostImage: SITE.defaultPostImage, githubRepoNewBase, isDev: import.meta.env.DEV }}>
       (() => {
         const STORAGE_KEY = 'hk_admin_token';
         const studioHeader = document.getElementById('hk-studio-header');
@@ -613,7 +570,6 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
         const passwordInput = document.getElementById('hk-admin-password');
         const togglePwBtn = document.getElementById('hk-toggle-pw');
         const loginError = document.getElementById('hk-login-error');
-        const localPreviewBtn = document.getElementById('hk-local-preview-btn');
         const logoutBtn = document.getElementById('hk-admin-logout');
         const newPostOpenBtn = document.getElementById('hk-new-post-open');
         const statusPill = document.getElementById('hk-r2-status-pill');
@@ -623,7 +579,6 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
         const toastEl = document.getElementById('hk-toast');
 
         let activeToken = sessionStorage.getItem(STORAGE_KEY) || '';
-        let readOnlyPreview = false;
         let toastTimer = null;
 
         function showToast(msg) {
@@ -658,37 +613,24 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
           if (statusPill && statusDot && statusText) {
             statusPill.classList.remove('hidden');
             statusPill.classList.add('inline-flex');
-            if (r2Info.localPreview) {
-              statusPill.className = 'inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800';
-              statusDot.className = 'h-2 w-2 rounded-full bg-amber-500';
-              statusText.textContent = 'Local Preview';
-            } else if (r2Info.r2Bound) {
+            if (r2Info.r2Bound) {
               statusPill.className = 'inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700';
               statusDot.className = 'h-2 w-2 rounded-full bg-emerald-500 animate-pulse';
-              statusText.textContent = 'R2 Connected';
+              statusText.textContent = 'Connected';
             } else {
               statusPill.className = 'inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700';
               statusDot.className = 'h-2 w-2 rounded-full bg-red-500';
-              statusText.textContent = 'R2 Binding Missing';
+              statusText.textContent = 'Storage Offline';
             }
           }
 
           if (envBanner) {
-            if (r2Info.localPreview) {
-              envBanner.className = 'rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900 sm:text-sm';
-              envBanner.textContent = 'Local preview mode: UI is active; live R2 uploads run on Cloudflare Pages.';
-              envBanner.classList.remove('hidden');
-            } else if (!r2Info.r2Bound) {
-              const keysText = Array.isArray(r2Info.envKeys) && r2Info.envKeys.length
-                ? ` Detected env keys: [${r2Info.envKeys.join(', ')}].`
-                : '';
+            if (!r2Info.r2Bound) {
               envBanner.className = 'rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800 sm:text-sm';
-              envBanner.textContent = `R2 binding "MEDIA_BUCKET" is missing.${keysText}`;
+              envBanner.textContent = 'Storage binding is unavailable.';
               envBanner.classList.remove('hidden');
             } else {
-              envBanner.className = 'rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-medium text-emerald-800 sm:text-sm';
-              envBanner.textContent = `Connected to Cloudflare R2${r2Info.r2PublicUrl ? ` (${r2Info.r2PublicUrl})` : ''}. Drag & drop any JPG/PNG/WebP onto a post card to publish its image instantly.`;
-              envBanner.classList.remove('hidden');
+              envBanner.classList.add('hidden');
             }
           }
         }
@@ -699,18 +641,13 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
               method: 'POST',
               headers: { Authorization: `Bearer ${token}` },
             });
-            if (res.status === 404) {
-              localPreviewBtn?.classList.remove('hidden');
-              return { status: 'no-api' };
-            }
             const data = await res.json();
             if (!res.ok || !data.ok) {
               return { status: 'error', error: data.error || 'Authentication failed.' };
             }
             return { status: 'ok', data };
           } catch {
-            localPreviewBtn?.classList.remove('hidden');
-            return { status: 'no-api' };
+            return { status: 'error', error: 'Unable to verify credentials.' };
           }
         }
 
@@ -726,23 +663,15 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
           const result = await verifyToken(token);
 
           if (loginSubmitBtn) loginSubmitBtn.disabled = false;
-          if (loginSubmitText) loginSubmitText.textContent = 'Sign In to Studio';
+          if (loginSubmitText) loginSubmitText.textContent = 'Sign In';
 
           if (result.status === 'ok') {
             activeToken = token;
-            readOnlyPreview = false;
             sessionStorage.setItem(STORAGE_KEY, token);
             setDashboardVisible(result.data);
-          } else if (result.status === 'no-api') {
-            showError('R2 upload API is only active on Cloudflare Pages. Use Local Preview Mode below to inspect the UI.');
           } else {
             showError(result.error);
           }
-        });
-
-        localPreviewBtn?.addEventListener('click', () => {
-          readOnlyPreview = true;
-          setDashboardVisible({ localPreview: true });
         });
 
         logoutBtn?.addEventListener('click', () => {
@@ -759,12 +688,6 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
               sessionStorage.removeItem(STORAGE_KEY);
             }
           });
-        } else {
-          fetch('/api/verify-admin', { method: 'POST' })
-            .then((r) => {
-              if (r.status === 404) localPreviewBtn?.classList.remove('hidden');
-            })
-            .catch(() => localPreviewBtn?.classList.remove('hidden'));
         }
 
         // Convert any uploaded image into a 1200x675 16:9 WebP in the browser
@@ -815,17 +738,13 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
 
         async function handleUploadFile(slug, file) {
           if (!slug || !file) return;
-          if (readOnlyPreview) {
-            setRowStatus(slug, 'Local Preview Mode: deploy on Cloudflare Pages to upload to R2.', 'err');
-            return;
-          }
 
           try {
-            setRowStatus(slug, 'Optimizing to 1200×675 WebP...', 'info');
+            setRowStatus(slug, 'Processing...', 'info');
             const webpFile = await convertToWebp16x9(file);
             const kb = Math.max(1, Math.round(webpFile.size / 1024));
 
-            setRowStatus(slug, `Uploading ${kb} KB to R2...`, 'info');
+            setRowStatus(slug, 'Uploading...', 'info');
             const formData = new FormData();
             formData.append('slug', slug);
             formData.append('file', webpFile);
@@ -851,10 +770,10 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
               preview.src = `${data.url}?t=${Date.now()}`;
             }
 
-            setRowStatus(slug, `Live on R2 (${kb} KB)`, 'ok');
-            showToast(`Uploaded ${slug}.webp (${kb} KB) to R2`);
+            setRowStatus(slug, 'Saved', 'ok');
+            showToast(`Image saved (${kb} KB)`);
           } catch {
-            setRowStatus(slug, 'Upload failed. Check network or R2 settings.', 'err');
+            setRowStatus(slug, 'Upload failed.', 'err');
           }
         }
 
@@ -916,14 +835,13 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
             const tags = row.getAttribute('data-tags') || '';
             const isFeatured = row.getAttribute('data-featured') === 'true';
             const isDraft = row.getAttribute('data-draft') === 'true';
-            const isAuto = row.getAttribute('data-auto-image') === 'true';
 
             const matchesQuery = !q || title.includes(q) || slug.includes(q) || tags.includes(q);
             const matchesTab =
               currentFilter === 'all' ||
               (currentFilter === 'featured' && isFeatured) ||
               (currentFilter === 'draft' && isDraft) ||
-              (currentFilter === 'auto' && isAuto);
+              (currentFilter === 'published' && !isDraft);
 
             row.classList.toggle('hidden', !(matchesQuery && matchesTab));
           });
@@ -1044,7 +962,18 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
           const url = `${githubRepoNewBase}?filename=${encodeURIComponent(filename)}&value=${encodeURIComponent(md)}`;
           window.open(url, '_blank', 'noopener');
         });
+
+        if (isDev) {
+          window.__hkShowDevDashboard = () => setDashboardVisible({ r2Bound: true });
+        }
       })();
     </script>
+    {import.meta.env.DEV && (
+      <script is:inline>
+        document.getElementById('hk-dev-preview-btn')?.addEventListener('click', () => {
+          window.__hkShowDevDashboard?.();
+        });
+      </script>
+    )}
   </body>
 </html>

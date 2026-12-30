@@ -32,28 +32,18 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
   const { request, env } = context;
 
   if (!env.ADMIN_PASSWORD) {
-    return json(
-      { ok: false, error: 'ADMIN_PASSWORD is not configured in Cloudflare Pages.' },
-      503
-    );
+    return json({ ok: false, error: 'Service unavailable.' }, 503);
   }
 
   const authHeader = request.headers.get('Authorization') || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
 
   if (!token || token !== env.ADMIN_PASSWORD) {
-    return json({ ok: false, error: 'Unauthorized: invalid admin password.' }, 401);
+    return json({ ok: false, error: 'Unauthorized.' }, 401);
   }
 
   if (!env.MEDIA_BUCKET) {
-    return json(
-      {
-        ok: false,
-        error:
-          'R2 bucket binding "MEDIA_BUCKET" not found. Bind your R2 bucket in Cloudflare Pages → Settings → Functions.',
-      },
-      503
-    );
+    return json({ ok: false, error: 'Storage unavailable.' }, 503);
   }
 
   let formData: FormData;
