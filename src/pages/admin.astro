@@ -13,6 +13,7 @@ const posts = await getAllPostsForAdmin();
 
 const adminPosts = posts.map((post) => ({
   slug: post.id,
+  filePath: post.filePath || `src/content/posts/${post.id}.md`,
   title: post.data.title,
   description: post.data.description,
   date: formatDate(post.data.pubDate),
@@ -41,38 +42,54 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
   <body class="min-h-screen bg-[#F4F5F7] text-gray-900 antialiased">
     <!-- Top Studio Navbar (shown once authenticated) -->
     <header id="hk-studio-header" class="sticky top-0 z-40 hidden border-b border-gray-200/90 bg-white/95 backdrop-blur-md">
-      <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
-        <div class="flex items-center gap-3.5">
-          <a href="/" class="flex items-center">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2.5 px-4 py-2.5 sm:gap-4 sm:px-6 sm:py-3 lg:px-8">
+        <div class="flex min-w-0 items-center gap-2.5 sm:gap-4">
+          <a href="/" class="flex shrink-0 items-center">
             <img
               src="/images/logo.webp"
               alt={SITE.name}
               width={567}
               height={306}
-              class="h-9 w-auto sm:h-10"
+              class="h-8 w-auto sm:h-10"
             />
           </a>
-          <div class="hidden border-l border-gray-200 pl-3.5 sm:block">
-            <span class="text-sm font-extrabold tracking-tight text-gray-950">Admin</span>
-            <p class="text-[11px] text-gray-500">
-              Posts &amp; Media
-            </p>
+
+          <!-- Unified Studio Switcher: Posts | Analytics -->
+          <div class="inline-flex rounded-xl border border-gray-200 bg-gray-100/80 p-1" role="tablist" aria-label="Admin sections">
+            <button
+              type="button"
+              id="hk-nav-posts"
+              role="tab"
+              aria-selected="true"
+              class="rounded-lg bg-white px-2.5 py-1.5 text-xs font-extrabold text-gray-950 shadow-2xs transition-colors sm:px-3.5"
+            >
+              Posts
+            </button>
+            <button
+              type="button"
+              id="hk-nav-analytics"
+              role="tab"
+              aria-selected="false"
+              class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-gray-600 transition-colors hover:text-gray-950 sm:px-3.5"
+            >
+              Analytics
+            </button>
           </div>
         </div>
 
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2 sm:gap-2.5">
           <span
             id="hk-r2-status-pill"
-            class="hidden items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-semibold text-gray-600"
+            class="hidden items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-xs font-semibold text-gray-600 sm:px-3"
           >
             <span id="hk-r2-status-dot" class="h-2 w-2 rounded-full bg-gray-400"></span>
-            <span id="hk-r2-status-text">Checking...</span>
+            <span id="hk-r2-status-text" class="hidden sm:inline">Checking...</span>
           </span>
 
           <button
             id="hk-new-post-open"
             type="button"
-            class="hidden items-center gap-1.5 rounded-xl bg-[#C41E3A] px-3.5 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#A0172F] hover:shadow-sm"
+            class="hidden items-center gap-1.5 rounded-xl bg-[#C41E3A] px-3 py-2 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#A0172F] hover:shadow-sm sm:px-3.5"
           >
             <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
@@ -83,9 +100,10 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
           <a
             href="/"
             target="_blank"
-            class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3.5 py-2 text-xs font-semibold text-gray-700 transition-colors hover:border-[#C41E3A]/40 hover:text-[#C41E3A]"
+            title="Live Site"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-2.5 py-2 text-xs font-semibold text-gray-700 transition-colors hover:border-[#C41E3A]/40 hover:text-[#C41E3A] sm:px-3.5"
           >
-            <span>Live Site</span>
+            <span class="hidden md:inline">Live Site</span>
             <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6M15 3h6v6M10 14L21 3" />
             </svg>
@@ -94,7 +112,7 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
           <button
             id="hk-admin-logout"
             type="button"
-            class="hidden items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-100"
+            class="hidden items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-2 text-xs font-semibold text-gray-700 transition-colors hover:bg-gray-100 sm:px-3"
             title="Lock Studio"
           >
             <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -228,25 +246,52 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
         <!-- Status Banner -->
         <div id="hk-env-banner" class="hidden rounded-2xl border px-4 py-3 text-xs font-medium sm:text-sm"></div>
 
-        <!-- KPI Stats Strip -->
-        <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-          <div class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-2xs">
-            <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Total Posts</p>
-            <p class="mt-1 text-2xl font-extrabold text-gray-950">{adminPosts.length}</p>
+        <!-- Unified Posts Section -->
+        <div id="hk-section-posts" class="space-y-6">
+          <!-- KPI Stats Strip -->
+          <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            <div class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-2xs">
+              <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Total Posts</p>
+              <p class="mt-1 text-2xl font-extrabold text-gray-950">{adminPosts.length}</p>
+            </div>
+            <button
+              type="button"
+              data-open-analytics="today"
+              class="group rounded-2xl border border-emerald-200/90 bg-emerald-50/40 p-4 text-left shadow-2xs transition-all hover:border-emerald-400 hover:shadow-sm"
+            >
+              <div class="flex items-center justify-between">
+                <p class="text-[11px] font-bold tracking-wider text-emerald-700 uppercase">Today Views</p>
+                <span class="text-[10px] font-bold text-emerald-700 group-hover:underline">Details &rarr;</span>
+              </div>
+              <p id="hk-kpi-today-views" class="mt-1 text-2xl font-extrabold text-emerald-700">—</p>
+            </button>
+            <button
+              type="button"
+              id="hk-kpi-missing-btn"
+              class="group rounded-2xl border border-amber-200/90 bg-amber-50/40 p-4 text-left shadow-2xs transition-all hover:border-amber-400 hover:shadow-sm"
+            >
+              <div class="flex items-center justify-between">
+                <p class="text-[11px] font-bold tracking-wider text-amber-700 uppercase">Needs Image</p>
+                <span class="text-[10px] font-bold text-amber-700 opacity-0 transition-opacity group-hover:opacity-100">Filter &rarr;</span>
+              </div>
+              <p id="hk-kpi-missing" class="mt-1 text-2xl font-extrabold text-[#C41E3A]">—</p>
+            </button>
+            <div class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-2xs">
+              <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Featured</p>
+              <p class="mt-1 text-2xl font-extrabold text-gray-950">{featuredCount}</p>
+            </div>
+            <button
+              type="button"
+              data-open-analytics="week"
+              class="group rounded-2xl border border-gray-200/80 bg-white p-4 text-left shadow-2xs transition-all hover:border-[#C41E3A]/40 hover:shadow-sm"
+            >
+              <div class="flex items-center justify-between">
+                <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">7-Day Views</p>
+                <span class="text-[10px] font-bold text-[#C41E3A] opacity-0 transition-opacity group-hover:opacity-100">Details &rarr;</span>
+              </div>
+              <p id="hk-kpi-week-views" class="mt-1 text-2xl font-extrabold text-gray-950">—</p>
+            </button>
           </div>
-          <div class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-2xs">
-            <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Published</p>
-            <p class="mt-1 text-2xl font-extrabold text-[#C41E3A]">{publishedCount}</p>
-          </div>
-          <div class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-2xs">
-            <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Featured</p>
-            <p class="mt-1 text-2xl font-extrabold text-gray-950">{featuredCount}</p>
-          </div>
-          <div class="rounded-2xl border border-gray-200/80 bg-white p-4 shadow-2xs">
-            <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Drafts</p>
-            <p class="mt-1 text-2xl font-extrabold text-gray-950">{draftCount}</p>
-          </div>
-        </div>
 
         <!-- Search, Filter & View Controls -->
         <div class="flex flex-col justify-between gap-3 rounded-2xl border border-gray-200/90 bg-white p-4 shadow-2xs lg:flex-row lg:items-center">
@@ -268,6 +313,9 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
               <button type="button" data-admin-filter="all" class="hk-admin-filter rounded-xl bg-[#C41E3A] px-3.5 py-2 text-xs font-bold text-white transition-colors">
                 All ({adminPosts.length})
               </button>
+              <button type="button" data-admin-filter="missing" class="hk-admin-filter rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800 transition-colors hover:border-[#C41E3A]/40">
+                Needs Image (<span id="hk-tab-missing-count">…</span>)
+              </button>
               <button type="button" data-admin-filter="published" class="hk-admin-filter rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700 transition-colors hover:border-[#C41E3A]/40">
                 Published ({publishedCount})
               </button>
@@ -277,6 +325,40 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
               <button type="button" data-admin-filter="draft" class="hk-admin-filter rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700 transition-colors hover:border-[#C41E3A]/40">
                 Drafts ({draftCount})
               </button>
+            </div>
+
+            <!-- Face-Safe Crop Mode Toggle -->
+            <div class="inline-flex items-center gap-1 rounded-xl border border-gray-200 bg-gray-50 p-1" role="group" aria-label="Image crop alignment">
+              <span class="px-2 text-[11px] font-bold text-gray-400 uppercase">Crop:</span>
+              <button
+                type="button"
+                data-crop-mode="top"
+                aria-pressed="true"
+                class="hk-crop-btn rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-[#C41E3A] shadow-2xs"
+              >
+                Top (Face-Safe)
+              </button>
+              <button
+                type="button"
+                data-crop-mode="center"
+                aria-pressed="false"
+                class="hk-crop-btn rounded-lg px-2.5 py-1 text-xs font-semibold text-gray-500 hover:text-gray-900"
+              >
+                Center
+              </button>
+            </div>
+
+            <!-- Sort Selector -->
+            <div class="inline-flex items-center gap-1.5 rounded-xl border border-gray-200 bg-gray-50 px-2.5 py-1">
+              <label for="hk-admin-sort" class="text-[11px] font-bold text-gray-400 uppercase">Sort:</label>
+              <select
+                id="hk-admin-sort"
+                class="bg-transparent py-0.5 text-xs font-bold text-gray-800 focus:outline-none"
+              >
+                <option value="latest">Latest</option>
+                <option value="views-today">Most Viewed (24h)</option>
+                <option value="views-total">Most Viewed (28d)</option>
+              </select>
             </div>
 
             <!-- Grid / List View Switcher -->
@@ -323,13 +405,17 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
           </div>
         ) : (
           <div id="hk-admin-posts" class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {adminPosts.map((post) => (
+            {adminPosts.map((post, idx) => (
               <article
                 data-slug={post.slug}
+                data-order={idx}
+                data-views-today="0"
+                data-views-total="0"
                 data-title={post.title.toLowerCase()}
                 data-tags={post.tags.join(',').toLowerCase()}
                 data-featured={String(post.featured)}
                 data-draft={String(post.draft)}
+                data-image-state="checking"
                 class="hk-admin-row group flex flex-col overflow-hidden rounded-2xl border border-gray-200/90 bg-white shadow-xs transition-all duration-200 hover:shadow-md"
               >
                 <!-- Drag & Drop Image Preview Zone -->
@@ -357,6 +443,12 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
                         Draft
                       </span>
                     )}
+                    <span
+                      data-missing-badge-for={post.slug}
+                      class="hidden rounded-full bg-amber-500 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-white shadow-xs uppercase"
+                    >
+                      Needs Image
+                    </span>
                   </div>
 
                   <!-- Hover / Drop overlay -->
@@ -378,7 +470,12 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
                 <div class="flex flex-1 flex-col p-4">
                   <div class="flex items-center justify-between gap-2 text-[11px] font-medium text-gray-500">
                     <span>{post.date} &bull; {post.readingTime}</span>
-                    <span class="truncate font-mono text-[10px] text-gray-400">/{post.slug}/</span>
+                    <span
+                      data-views-pill-for={post.slug}
+                      class="hidden rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700"
+                    >
+                      0 views
+                    </span>
                   </div>
 
                   <h3 class="mt-1.5 line-clamp-2 text-base leading-snug font-bold text-gray-950">
@@ -430,7 +527,7 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
                     </button>
 
                     <a
-                      href={`https://github.com/pawanprajapati23/hamarikahani/blob/main/src/content/posts/${post.slug}.md`}
+                      href={`https://github.com/pawanprajapati23/hamarikahani/blob/main/${post.filePath}`}
                       target="_blank"
                       title="Edit on GitHub"
                       class="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-gray-200 bg-gray-50 text-gray-600 transition-colors hover:border-[#C41E3A]/40 hover:text-[#C41E3A]"
@@ -446,6 +543,144 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
             ))}
           </div>
         )}
+
+        <div id="hk-posts-empty" class="hidden rounded-2xl border border-dashed border-gray-300 bg-white p-10 text-center shadow-2xs">
+          <p class="text-sm font-bold text-gray-900">No matching posts</p>
+          <p class="mt-1 text-xs text-gray-500">Try clearing the search box or switching tabs.</p>
+          <button
+            id="hk-reset-filters"
+            type="button"
+            class="mt-4 rounded-xl bg-gray-900 px-4 py-2 text-xs font-bold text-white hover:bg-[#C41E3A]"
+          >
+            Reset Filters
+          </button>
+        </div>
+        </div>
+
+        <!-- Unified Analytics Section (24h / 7d / 28d + Users + Daily Chart + Top Pages) -->
+        <div id="hk-section-analytics" class="hidden space-y-6">
+          <!-- Period Switcher & Refresh -->
+          <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gray-200/90 bg-white p-4 shadow-2xs">
+            <div>
+              <h2 class="text-lg font-extrabold text-gray-950">Traffic Overview</h2>
+              <p class="text-xs text-gray-500">
+                28-day rolling window (older logs auto-delete to stay lightweight)
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-xl border border-gray-200 bg-gray-50 p-1" role="group" aria-label="Time range">
+                <button type="button" data-an-range="today" class="hk-an-range-btn rounded-lg bg-[#C41E3A] px-3.5 py-1.5 text-xs font-bold text-white shadow-2xs">
+                  24 Hours
+                </button>
+                <button type="button" data-an-range="week" class="hk-an-range-btn rounded-lg px-3.5 py-1.5 text-xs font-semibold text-gray-600 hover:text-gray-950">
+                  7 Days
+                </button>
+                <button type="button" data-an-range="month" class="hk-an-range-btn rounded-lg px-3.5 py-1.5 text-xs font-semibold text-gray-600 hover:text-gray-950">
+                  28 Days
+                </button>
+              </div>
+              <button
+                id="hk-refresh-analytics"
+                type="button"
+                class="rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-bold text-gray-700 hover:border-[#C41E3A]/40 hover:text-[#C41E3A]"
+              >
+                Refresh
+              </button>
+            </div>
+          </div>
+
+          <!-- Analytics KPI Cards -->
+          <div class="grid grid-cols-2 gap-4 lg:grid-cols-4">
+            <div class="rounded-2xl border border-emerald-200/90 bg-emerald-50/40 p-5 shadow-2xs">
+              <p class="text-[11px] font-bold tracking-wider text-emerald-700 uppercase">Unique Users</p>
+              <p id="hk-an-users" class="mt-1.5 text-3xl font-extrabold text-emerald-700">0</p>
+              <p id="hk-an-users-sub" class="mt-1 text-xs text-emerald-700/80">Last 24 hours</p>
+            </div>
+            <div class="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-2xs">
+              <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Page Views</p>
+              <p id="hk-an-views" class="mt-1.5 text-3xl font-extrabold text-gray-950">0</p>
+              <p id="hk-an-views-sub" class="mt-1 text-xs text-gray-500">Last 24 hours</p>
+            </div>
+            <div class="rounded-2xl border border-gray-200/80 bg-white p-5 shadow-2xs">
+              <p class="text-[11px] font-bold tracking-wider text-gray-400 uppercase">Views / User</p>
+              <p id="hk-an-ratio" class="mt-1.5 text-3xl font-extrabold text-gray-950">0.0</p>
+              <p class="mt-1 text-xs text-gray-500">Pages per visitor</p>
+            </div>
+            <div class="rounded-2xl border border-amber-200/90 bg-amber-50/40 p-5 shadow-2xs">
+              <p class="text-[11px] font-bold tracking-wider text-amber-700 uppercase">Needs Image</p>
+              <p id="hk-an-missing" class="mt-1.5 text-3xl font-extrabold text-[#C41E3A]">0</p>
+              <p class="mt-1 text-xs text-amber-800/80">Posts missing photo</p>
+            </div>
+          </div>
+
+          <!-- Zero-KB Daily Trend Bar Chart -->
+          <section class="rounded-2xl border border-gray-200/90 bg-white p-5 shadow-2xs">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm font-extrabold text-gray-950">Daily Visitors &amp; Views</h3>
+                <p id="hk-an-chart-sub" class="text-xs text-gray-500">Last 7 days trend</p>
+              </div>
+              <div class="flex items-center gap-4 text-xs font-semibold">
+                <span class="inline-flex items-center gap-1.5 text-gray-700">
+                  <span class="h-2.5 w-2.5 rounded-sm bg-[#C41E3A]"></span>
+                  Views
+                </span>
+                <span class="inline-flex items-center gap-1.5 text-gray-700">
+                  <span class="h-2.5 w-2.5 rounded-sm bg-emerald-500"></span>
+                  Users
+                </span>
+              </div>
+            </div>
+            <div id="hk-an-chart" class="flex h-44 items-end gap-1.5 border-b border-gray-100 pt-6 pb-2 sm:gap-2"></div>
+          </section>
+
+          <!-- Top Pages Table -->
+          <section class="overflow-hidden rounded-2xl border border-gray-200/90 bg-white shadow-2xs">
+            <div class="flex flex-col justify-between gap-3 border-b border-gray-100 p-5 sm:flex-row sm:items-center">
+              <div>
+                <h3 class="text-base font-extrabold text-gray-950">Top Pages by Traffic</h3>
+                <p class="text-xs text-gray-500">Upload images directly to trending pages missing photos</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <input
+                  id="hk-an-search"
+                  type="search"
+                  placeholder="Search page..."
+                  class="rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs text-gray-900 focus:border-[#C41E3A] focus:bg-white focus:outline-none"
+                />
+                <button
+                  id="hk-an-missing-only"
+                  type="button"
+                  aria-pressed="false"
+                  class="rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-800 transition-colors hover:border-[#C41E3A]"
+                >
+                  Needs Image Only
+                </button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-sm">
+                <thead class="border-b border-gray-100 bg-gray-50/70 text-[11px] font-bold tracking-wider text-gray-500 uppercase">
+                  <tr>
+                    <th class="px-5 py-3">#</th>
+                    <th class="px-5 py-3">Page</th>
+                    <th class="px-5 py-3 text-right">24h</th>
+                    <th class="px-5 py-3 text-right">7d</th>
+                    <th class="px-5 py-3 text-right">28d</th>
+                    <th class="px-5 py-3 text-right">Image</th>
+                  </tr>
+                </thead>
+                <tbody id="hk-traffic-tbody" class="divide-y divide-gray-100">
+                  <tr>
+                    <td colspan="6" class="px-5 py-8 text-center text-xs text-gray-500">Loading traffic stats...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
       </section>
     </main>
 
@@ -580,6 +815,27 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
 
         let activeToken = sessionStorage.getItem(STORAGE_KEY) || '';
         let toastTimer = null;
+        let cropMode = localStorage.getItem('hk_crop_mode') === 'center' ? 'center' : 'top';
+
+        const cropBtns = document.querySelectorAll('.hk-crop-btn');
+        function renderCropBtns() {
+          cropBtns.forEach((btn) => {
+            const active = btn.getAttribute('data-crop-mode') === cropMode;
+            btn.setAttribute('aria-pressed', String(active));
+            btn.className = active
+              ? 'hk-crop-btn rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-[#C41E3A] shadow-2xs'
+              : 'hk-crop-btn rounded-lg px-2.5 py-1 text-xs font-semibold text-gray-500 hover:text-gray-900';
+          });
+        }
+        renderCropBtns();
+        cropBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            cropMode = btn.getAttribute('data-crop-mode') === 'center' ? 'center' : 'top';
+            localStorage.setItem('hk_crop_mode', cropMode);
+            renderCropBtns();
+            showToast(`Crop alignment: ${cropMode === 'top' ? 'Top (Face-Safe)' : 'Center'}`);
+          });
+        });
 
         function showToast(msg) {
           if (!toastEl) return;
@@ -614,11 +870,11 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
             statusPill.classList.remove('hidden');
             statusPill.classList.add('inline-flex');
             if (r2Info.r2Bound) {
-              statusPill.className = 'inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700';
-              statusDot.className = 'h-2 w-2 rounded-full bg-emerald-500 animate-pulse';
+              statusPill.className = 'inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-700 sm:px-3';
+              statusDot.className = 'h-2 w-2 rounded-full bg-emerald-500';
               statusText.textContent = 'Connected';
             } else {
-              statusPill.className = 'inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700';
+              statusPill.className = 'inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 sm:px-3';
               statusDot.className = 'h-2 w-2 rounded-full bg-red-500';
               statusText.textContent = 'Storage Offline';
             }
@@ -633,6 +889,8 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
               envBanner.classList.add('hidden');
             }
           }
+
+          loadAnalytics();
         }
 
         async function verifyToken(token) {
@@ -710,7 +968,9 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
             sx = (bitmap.width - sw) / 2;
           } else if (srcRatio < targetRatio) {
             sh = bitmap.width / targetRatio;
-            sy = (bitmap.height - sh) / 2;
+            sy = cropMode === 'top'
+              ? Math.round((bitmap.height - sh) * 0.12)
+              : (bitmap.height - sh) / 2;
           }
 
           ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, targetW, targetH);
@@ -754,6 +1014,11 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
               headers: { Authorization: `Bearer ${activeToken}` },
               body: formData,
             });
+            if (res.status === 401) {
+              sessionStorage.removeItem(STORAGE_KEY);
+              window.location.reload();
+              return;
+            }
             const data = await res.json();
 
             if (!res.ok || !data.ok) {
@@ -769,6 +1034,13 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
               };
               preview.src = `${data.url}?t=${Date.now()}`;
             }
+
+            const row = document.querySelector(`.hk-admin-row[data-slug="${slug}"]`);
+            row?.setAttribute('data-image-state', 'ready');
+            document.querySelector(`[data-missing-badge-for="${slug}"]`)?.classList.add('hidden');
+            refreshImageStateStats();
+            applyFilters();
+            renderTrafficTable();
 
             setRowStatus(slug, 'Saved', 'ok');
             showToast(`Image saved (${kb} KB)`);
@@ -818,47 +1090,482 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
           });
         });
 
-        // Search, Filter & Grid/List view
+        // Unified Section Switcher, Search, Filter, Grid/List & Analytics
+        const navPostsBtn = document.getElementById('hk-nav-posts');
+        const navAnalyticsBtn = document.getElementById('hk-nav-analytics');
+        const sectionPosts = document.getElementById('hk-section-posts');
+        const sectionAnalytics = document.getElementById('hk-section-analytics');
+        const openAnalyticsBtns = document.querySelectorAll('[data-open-analytics]');
+
         const searchInput = document.getElementById('hk-admin-search');
         const filterBtns = document.querySelectorAll('.hk-admin-filter');
         const rows = document.querySelectorAll('.hk-admin-row');
+        const kpiMissingEl = document.getElementById('hk-kpi-missing');
+        const kpiTodayViewsEl = document.getElementById('hk-kpi-today-views');
+        const kpiWeekViewsEl = document.getElementById('hk-kpi-week-views');
+        const tabMissingCountEl = document.getElementById('hk-tab-missing-count');
         const postsContainer = document.getElementById('hk-admin-posts');
+        const postsEmptyEl = document.getElementById('hk-posts-empty');
+        const resetFiltersBtn = document.getElementById('hk-reset-filters');
+        const kpiMissingBtn = document.getElementById('hk-kpi-missing-btn');
+        const sortSelect = document.getElementById('hk-admin-sort');
         const viewGridBtn = document.getElementById('hk-view-grid');
         const viewListBtn = document.getElementById('hk-view-list');
+
+        // Analytics elements
+        const anRangeBtns = document.querySelectorAll('.hk-an-range-btn');
+        const refreshAnalyticsBtn = document.getElementById('hk-refresh-analytics');
+        const anUsersEl = document.getElementById('hk-an-users');
+        const anUsersSubEl = document.getElementById('hk-an-users-sub');
+        const anViewsEl = document.getElementById('hk-an-views');
+        const anViewsSubEl = document.getElementById('hk-an-views-sub');
+        const anRatioEl = document.getElementById('hk-an-ratio');
+        const anMissingEl = document.getElementById('hk-an-missing');
+        const anChartSubEl = document.getElementById('hk-an-chart-sub');
+        const anChartEl = document.getElementById('hk-an-chart');
+        const anSearchInput = document.getElementById('hk-an-search');
+        const anMissingOnlyBtn = document.getElementById('hk-an-missing-only');
+        const trafficTbody = document.getElementById('hk-traffic-tbody');
+
+        const RANGE_LABELS = {
+          today: 'Last 24 hours',
+          week: 'Last 7 days',
+          month: 'Last 28 days',
+        };
+
         let currentFilter = 'all';
+        let currentSection = 'posts';
+        let currentAnRange = 'today';
+        let missingOnly = false;
+        let d1ErrorMsg = '';
+        let analyticsPayload = {
+          views: { today: 0, week: 0, month: 0 },
+          users: { today: 0, week: 0, month: 0 },
+          stats: {},
+          daily: [],
+        };
+
+        function escapeHtml(str) {
+          return String(str).replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;',
+          }[c]));
+        }
+
+        function countMissingImages() {
+          let missingCount = 0;
+          rows.forEach((row) => {
+            if (row.getAttribute('data-image-state') === 'missing') missingCount++;
+          });
+          return missingCount;
+        }
+
+        function setAnalyticsRange(range) {
+          currentAnRange = RANGE_LABELS[range] ? range : 'today';
+          anRangeBtns.forEach((btn) => {
+            const active = btn.getAttribute('data-an-range') === currentAnRange;
+            btn.className = active
+              ? 'hk-an-range-btn rounded-lg bg-[#C41E3A] px-3.5 py-1.5 text-xs font-bold text-white shadow-2xs'
+              : 'hk-an-range-btn rounded-lg px-3.5 py-1.5 text-xs font-semibold text-gray-600 hover:text-gray-950';
+          });
+          renderAnalyticsSection();
+        }
+
+        function switchAdminSection(section, optionalRange) {
+          currentSection = section === 'analytics' ? 'analytics' : 'posts';
+          const isAn = currentSection === 'analytics';
+
+          sectionPosts?.classList.toggle('hidden', isAn);
+          sectionAnalytics?.classList.toggle('hidden', !isAn);
+
+          if (navPostsBtn && navAnalyticsBtn) {
+            navPostsBtn.setAttribute('aria-selected', String(!isAn));
+            navAnalyticsBtn.setAttribute('aria-selected', String(isAn));
+            navPostsBtn.className = !isAn
+              ? 'rounded-lg bg-white px-2.5 py-1.5 text-xs font-extrabold text-gray-950 shadow-2xs transition-colors sm:px-3.5'
+              : 'rounded-lg px-2.5 py-1.5 text-xs font-semibold text-gray-600 transition-colors hover:text-gray-950 sm:px-3.5';
+            navAnalyticsBtn.className = isAn
+              ? 'rounded-lg bg-white px-2.5 py-1.5 text-xs font-extrabold text-[#C41E3A] shadow-2xs transition-colors sm:px-3.5'
+              : 'rounded-lg px-2.5 py-1.5 text-xs font-semibold text-gray-600 transition-colors hover:text-gray-950 sm:px-3.5';
+          }
+
+          if (isAn) {
+            if (optionalRange) setAnalyticsRange(optionalRange);
+            else renderAnalyticsSection();
+          }
+        }
+
+        navPostsBtn?.addEventListener('click', () => switchAdminSection('posts'));
+        navAnalyticsBtn?.addEventListener('click', () => switchAdminSection('analytics'));
+        openAnalyticsBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetRange = btn.getAttribute('data-open-analytics') || 'today';
+            switchAdminSection('analytics', targetRange);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        });
+        anRangeBtns.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            setAnalyticsRange(btn.getAttribute('data-an-range') || 'today');
+          });
+        });
+
+        function renderAnalyticsChart() {
+          if (!anChartEl) return;
+          const allDays = Array.isArray(analyticsPayload.daily) ? analyticsPayload.daily : [];
+          const sliceCount = currentAnRange === 'month' ? 28 : 7;
+          const series = allDays.slice(-sliceCount);
+
+          if (anChartSubEl) {
+            anChartSubEl.textContent = sliceCount === 28 ? 'Last 28 days trend' : 'Last 7 days trend';
+          }
+
+          if (!series.length) {
+            anChartEl.innerHTML = `<div class="flex h-full w-full items-center justify-center text-xs text-gray-400">${escapeHtml(d1ErrorMsg || 'No daily chart data recorded yet.')}</div>`;
+            return;
+          }
+
+          const maxVal = Math.max(1, ...series.map((d) => Math.max(Number(d.views || 0), Number(d.users || 0))));
+          anChartEl.innerHTML = series
+            .map((d, idx) => {
+              const views = Number(d.views || 0);
+              const users = Number(d.users || 0);
+              const vPct = views > 0 ? Math.max(6, Math.round((views / maxVal) * 100)) : 2;
+              const uPct = users > 0 ? Math.max(6, Math.round((users / maxVal) * 100)) : 2;
+              const shortDay = String(d.day || '').slice(5);
+              const showLabel = sliceCount <= 7 || idx % 4 === 0 || idx === series.length - 1;
+              return `
+                <div class="group flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-1.5" title="${escapeHtml(d.day)}: ${users} users, ${views} views">
+                  <div class="flex min-h-0 w-full flex-1 items-end justify-center gap-0.5">
+                    <div class="w-1 rounded-t bg-[#C41E3A]/85 transition-all group-hover:bg-[#C41E3A] sm:w-2" style="height: ${vPct}%"></div>
+                    <div class="w-1 rounded-t bg-emerald-500/85 transition-all group-hover:bg-emerald-500 sm:w-2" style="height: ${uPct}%"></div>
+                  </div>
+                  <span class="h-4 shrink-0 text-[10px] font-medium text-gray-400 ${showLabel ? '' : 'opacity-0 sm:opacity-100'}">${escapeHtml(shortDay)}</span>
+                </div>
+              `;
+            })
+            .join('');
+        }
+
+        function renderTrafficTable() {
+          if (!trafficTbody) return;
+          if (d1ErrorMsg) {
+            trafficTbody.innerHTML = `<tr><td colspan="6" class="px-5 py-8 text-center text-xs text-amber-700">${escapeHtml(d1ErrorMsg)}</td></tr>`;
+            return;
+          }
+
+          const statsMap = analyticsPayload.stats || {};
+          const postMetaMap = new Map();
+          rows.forEach((row) => {
+            const slug = row.getAttribute('data-slug') || '';
+            const titleLink = row.querySelector('h3 a');
+            postMetaMap.set(slug, {
+              title: titleLink?.textContent?.trim() || slug,
+              imageState: row.getAttribute('data-image-state') || 'checking',
+            });
+          });
+
+          const entries = [];
+          if (statsMap['__home__']) {
+            entries.push({
+              slug: '__home__',
+              title: 'Homepage (/)',
+              url: '/',
+              isHome: true,
+              today: Number(statsMap['__home__'].today || 0),
+              week: Number(statsMap['__home__'].week || 0),
+              month: Number(statsMap['__home__'].month ?? statsMap['__home__'].total ?? 0),
+            });
+          }
+
+          rows.forEach((row) => {
+            const slug = row.getAttribute('data-slug') || '';
+            const st = statsMap[slug] || { today: 0, week: 0, month: 0 };
+            const meta = postMetaMap.get(slug);
+            entries.push({
+              slug,
+              title: meta?.title || slug,
+              url: `/${slug}/`,
+              imageState: meta?.imageState || 'checking',
+              today: Number(st.today || 0),
+              week: Number(st.week || 0),
+              month: Number(st.month || 0),
+            });
+          });
+
+          const rangeKey = currentAnRange === 'today' ? 'today' : currentAnRange === 'week' ? 'week' : 'month';
+          entries.sort((a, b) => b[rangeKey] - a[rangeKey] || b.month - a.month || b.today - a.today);
+
+          const query = (anSearchInput?.value || '').trim().toLowerCase();
+          let filtered = entries.filter((item) => {
+            if (missingOnly && (item.isHome || item.imageState !== 'missing')) return false;
+            if (!query) return true;
+            return item.title.toLowerCase().includes(query) || item.slug.toLowerCase().includes(query);
+          });
+
+          if (!query && !missingOnly) {
+            const activeEntries = filtered.filter((e) => e.month > 0 || e.today > 0);
+            if (activeEntries.length) filtered = activeEntries;
+          }
+          const list = filtered.slice(0, 30);
+
+          if (!list.length) {
+            trafficTbody.innerHTML = '<tr><td colspan="6" class="px-5 py-8 text-center text-xs text-gray-500">No matching pages found.</td></tr>';
+            return;
+          }
+
+          trafficTbody.innerHTML = list
+            .map((item, idx) => {
+              const imgCell = item.isHome
+                ? '<span class="text-xs text-gray-400">—</span>'
+                : item.imageState === 'missing'
+                  ? `<label class="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#C41E3A] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#A0172F]"><span>Upload</span><input type="file" accept="image/webp,image/jpeg,image/png" data-table-upload="${escapeHtml(item.slug)}" class="sr-only" /></label>`
+                  : '<span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">Ready</span>';
+
+              return `
+                <tr class="hover:bg-gray-50/70">
+                  <td class="px-5 py-3 text-xs font-extrabold text-gray-400">${idx + 1}</td>
+                  <td class="px-5 py-3">
+                    <a href="${escapeHtml(item.url)}" target="_blank" class="line-clamp-1 text-xs font-bold text-gray-900 hover:text-[#C41E3A] sm:text-sm">${escapeHtml(item.title)}</a>
+                    <span class="font-mono text-[11px] text-gray-400">${escapeHtml(item.url)}</span>
+                  </td>
+                  <td class="px-5 py-3 text-right text-xs font-extrabold text-emerald-700">${item.today}</td>
+                  <td class="px-5 py-3 text-right text-xs font-semibold text-gray-700">${item.week}</td>
+                  <td class="px-5 py-3 text-right text-xs font-semibold text-gray-900">${item.month}</td>
+                  <td class="px-5 py-3 text-right">${imgCell}</td>
+                </tr>
+              `;
+            })
+            .join('');
+
+          trafficTbody.querySelectorAll('[data-table-upload]').forEach((inp) => {
+            inp.addEventListener('change', async (e) => {
+              const inputEl = e.target;
+              const f = inputEl.files?.[0];
+              const s = inputEl.getAttribute('data-table-upload');
+              if (f && s) {
+                await handleUploadFile(s, f);
+                renderAnalyticsSection();
+              }
+              inputEl.value = '';
+            });
+          });
+        }
+
+        function renderAnalyticsSection() {
+          const viewsCount = Number(analyticsPayload.views?.[currentAnRange] || 0);
+          const usersCount = Number(analyticsPayload.users?.[currentAnRange] || 0);
+          const ratio = usersCount > 0 ? (viewsCount / usersCount).toFixed(1) : '0.0';
+          const rangeLabel = RANGE_LABELS[currentAnRange] || 'Last 24 hours';
+
+          if (anUsersEl) anUsersEl.textContent = String(usersCount);
+          if (anUsersSubEl) anUsersSubEl.textContent = rangeLabel;
+          if (anViewsEl) anViewsEl.textContent = String(viewsCount);
+          if (anViewsSubEl) anViewsSubEl.textContent = rangeLabel;
+          if (anRatioEl) anRatioEl.textContent = ratio;
+          if (anMissingEl) anMissingEl.textContent = String(countMissingImages());
+
+          renderAnalyticsChart();
+          renderTrafficTable();
+        }
+
+        anSearchInput?.addEventListener('input', renderTrafficTable);
+        anMissingOnlyBtn?.addEventListener('click', () => {
+          missingOnly = !missingOnly;
+          anMissingOnlyBtn.setAttribute('aria-pressed', String(missingOnly));
+          anMissingOnlyBtn.className = missingOnly
+            ? 'rounded-xl bg-[#C41E3A] px-3.5 py-2 text-xs font-bold text-white transition-colors'
+            : 'rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2 text-xs font-bold text-amber-800 transition-colors hover:border-[#C41E3A]';
+          renderTrafficTable();
+        });
+
+        function sortPostsGrid() {
+          if (!postsContainer) return;
+          const mode = sortSelect?.value || 'latest';
+          const arr = Array.from(rows);
+          arr.sort((a, b) => {
+            if (mode === 'views-today') {
+              return (
+                Number(b.getAttribute('data-views-today') || 0) -
+                  Number(a.getAttribute('data-views-today') || 0) ||
+                Number(b.getAttribute('data-views-total') || 0) -
+                  Number(a.getAttribute('data-views-total') || 0) ||
+                Number(a.getAttribute('data-order') || 0) -
+                  Number(b.getAttribute('data-order') || 0)
+              );
+            }
+            if (mode === 'views-total') {
+              return (
+                Number(b.getAttribute('data-views-total') || 0) -
+                  Number(a.getAttribute('data-views-total') || 0) ||
+                Number(a.getAttribute('data-order') || 0) -
+                  Number(b.getAttribute('data-order') || 0)
+              );
+            }
+            return Number(a.getAttribute('data-order') || 0) - Number(b.getAttribute('data-order') || 0);
+          });
+          arr.forEach((node) => postsContainer.appendChild(node));
+        }
+
+        async function loadAnalytics() {
+          if (!activeToken) {
+            if (isDev) {
+              d1ErrorMsg = '';
+              renderAnalyticsSection();
+            }
+            return;
+          }
+          try {
+            const res = await fetch('/api/analytics', {
+              headers: { Authorization: `Bearer ${activeToken}` },
+            });
+            if (res.status === 401) {
+              sessionStorage.removeItem(STORAGE_KEY);
+              window.location.reload();
+              return;
+            }
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!data.ok || !data.d1Bound) {
+              d1ErrorMsg = data.d1Bound ? 'Unable to load analytics.' : 'D1 database binding unavailable.';
+              renderAnalyticsSection();
+              return;
+            }
+
+            d1ErrorMsg = '';
+            analyticsPayload = {
+              views: data.views || { today: 0, week: 0, month: 0 },
+              users: data.users || { today: 0, week: 0, month: 0 },
+              stats: data.stats || {},
+              daily: Array.isArray(data.daily) ? data.daily : [],
+            };
+
+            if (kpiTodayViewsEl) kpiTodayViewsEl.textContent = String(Number(analyticsPayload.views.today || 0));
+            if (kpiWeekViewsEl) kpiWeekViewsEl.textContent = String(Number(analyticsPayload.views.week || 0));
+
+            rows.forEach((row) => {
+              const slug = row.getAttribute('data-slug') || '';
+              const st = analyticsPayload.stats[slug] || { today: 0, week: 0, month: 0 };
+              const monthTotal = Number(st.month || 0);
+              row.setAttribute('data-views-today', String(Number(st.today || 0)));
+              row.setAttribute('data-views-total', String(monthTotal));
+              const pill = row.querySelector(`[data-views-pill-for="${slug}"]`);
+              if (pill && monthTotal > 0) {
+                pill.textContent = `${Number(st.today || 0)} today · ${monthTotal} 28d`;
+                pill.classList.remove('hidden');
+              }
+            });
+
+            sortPostsGrid();
+            renderAnalyticsSection();
+          } catch {}
+        }
+
+        sortSelect?.addEventListener('change', sortPostsGrid);
+        refreshAnalyticsBtn?.addEventListener('click', loadAnalytics);
+
+        function refreshImageStateStats() {
+          const missingCount = countMissingImages();
+          if (kpiMissingEl) kpiMissingEl.textContent = String(missingCount);
+          if (tabMissingCountEl) tabMissingCountEl.textContent = String(missingCount);
+          if (anMissingEl) anMissingEl.textContent = String(missingCount);
+        }
+
+        // Detect live missing vs ready images for every post card
+        rows.forEach((row) => {
+          const slug = row.getAttribute('data-slug') || '';
+          const img = row.querySelector(`[data-preview-for="${slug}"]`);
+          const badge = row.querySelector(`[data-missing-badge-for="${slug}"]`);
+          if (!img) return;
+
+          const markMissing = () => {
+            row.setAttribute('data-image-state', 'missing');
+            badge?.classList.remove('hidden');
+            refreshImageStateStats();
+            if (currentFilter === 'missing') applyFilters();
+            if (currentSection === 'analytics') renderTrafficTable();
+          };
+
+          const markReady = () => {
+            const activeSrc = img.currentSrc || img.getAttribute('src') || '';
+            if (activeSrc.includes('default-post.webp')) {
+              markMissing();
+            } else {
+              row.setAttribute('data-image-state', 'ready');
+              badge?.classList.add('hidden');
+              refreshImageStateStats();
+              if (currentFilter === 'missing') applyFilters();
+              if (currentSection === 'analytics') renderTrafficTable();
+            }
+          };
+
+          img.addEventListener('error', markMissing);
+          img.addEventListener('load', markReady);
+
+          if (img.complete) {
+            if (img.naturalWidth === 0) markMissing();
+            else markReady();
+          }
+        });
+
+        function setActiveFilter(filterName) {
+          currentFilter = filterName || 'all';
+          filterBtns.forEach((b) => {
+            const active = b.getAttribute('data-admin-filter') === currentFilter;
+            b.className = active
+              ? 'hk-admin-filter rounded-xl bg-[#C41E3A] px-3.5 py-2 text-xs font-bold text-white transition-colors'
+              : 'hk-admin-filter rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700 transition-colors hover:border-[#C41E3A]/40';
+          });
+          applyFilters();
+        }
 
         function applyFilters() {
           const q = (searchInput?.value || '').trim().toLowerCase();
+          let visibleCount = 0;
           rows.forEach((row) => {
             const title = row.getAttribute('data-title') || '';
             const slug = row.getAttribute('data-slug') || '';
             const tags = row.getAttribute('data-tags') || '';
             const isFeatured = row.getAttribute('data-featured') === 'true';
             const isDraft = row.getAttribute('data-draft') === 'true';
+            const imageState = row.getAttribute('data-image-state') || '';
 
             const matchesQuery = !q || title.includes(q) || slug.includes(q) || tags.includes(q);
             const matchesTab =
               currentFilter === 'all' ||
+              (currentFilter === 'missing' && imageState === 'missing') ||
               (currentFilter === 'featured' && isFeatured) ||
               (currentFilter === 'draft' && isDraft) ||
               (currentFilter === 'published' && !isDraft);
 
-            row.classList.toggle('hidden', !(matchesQuery && matchesTab));
+            const isVisible = matchesQuery && matchesTab;
+            if (isVisible) visibleCount++;
+            row.classList.toggle('hidden', !isVisible);
           });
+
+          if (rows.length > 0 && postsEmptyEl) {
+            postsEmptyEl.classList.toggle('hidden', visibleCount > 0);
+          }
         }
 
         searchInput?.addEventListener('input', applyFilters);
         filterBtns.forEach((btn) => {
           btn.addEventListener('click', () => {
-            currentFilter = btn.getAttribute('data-admin-filter') || 'all';
-            filterBtns.forEach((b) => {
-              const active = b === btn;
-              b.className = active
-                ? 'hk-admin-filter rounded-xl bg-[#C41E3A] px-3.5 py-2 text-xs font-bold text-white transition-colors'
-                : 'hk-admin-filter rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-2 text-xs font-semibold text-gray-700 transition-colors hover:border-[#C41E3A]/40';
-            });
-            applyFilters();
+            setActiveFilter(btn.getAttribute('data-admin-filter') || 'all');
           });
+        });
+
+        kpiMissingBtn?.addEventListener('click', () => {
+          setActiveFilter('missing');
+          document.getElementById('hk-admin-search')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+
+        resetFiltersBtn?.addEventListener('click', () => {
+          if (searchInput) searchInput.value = '';
+          setActiveFilter('all');
         });
 
         viewGridBtn?.addEventListener('click', () => {
@@ -866,11 +1573,11 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
           postsContainer.className = 'grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3';
           rows.forEach((r) => r.classList.remove('sm:flex-row'));
           document.querySelectorAll('.hk-dropzone').forEach((z) => {
-            z.classList.remove('sm:w-56');
-            z.classList.add('w-full');
+            z.classList.remove('sm:w-60', 'sm:aspect-auto', 'sm:min-h-[148px]');
+            z.classList.add('w-full', 'aspect-video');
           });
           viewGridBtn.className = 'rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-gray-900 shadow-2xs';
-          viewListBtn.className = 'rounded-lg px-2.5 py-1 text-xs font-semibold text-gray-500 hover:text-gray-900';
+          if (viewListBtn) viewListBtn.className = 'rounded-lg px-2.5 py-1 text-xs font-semibold text-gray-500 hover:text-gray-900';
         });
 
         viewListBtn?.addEventListener('click', () => {
@@ -878,11 +1585,11 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
           postsContainer.className = 'grid grid-cols-1 gap-4';
           rows.forEach((r) => r.classList.add('sm:flex-row'));
           document.querySelectorAll('.hk-dropzone').forEach((z) => {
-            z.classList.remove('w-full');
-            z.classList.add('sm:w-56');
+            z.classList.remove('w-full', 'aspect-video');
+            z.classList.add('sm:w-60', 'sm:aspect-auto', 'sm:min-h-[148px]');
           });
           viewListBtn.className = 'rounded-lg bg-white px-2.5 py-1 text-xs font-bold text-gray-900 shadow-2xs';
-          viewGridBtn.className = 'rounded-lg px-2.5 py-1 text-xs font-semibold text-gray-500 hover:text-gray-900';
+          if (viewGridBtn) viewGridBtn.className = 'rounded-lg px-2.5 py-1 text-xs font-semibold text-gray-500 hover:text-gray-900';
         });
 
         // New Post GitHub Composer Modal
@@ -899,7 +1606,7 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
 
         let slugEditedManually = false;
         npSlug?.addEventListener('input', () => {
-          slugEditedManually = true;
+          slugEditedManually = Boolean(npSlug.value.trim());
         });
 
         npTitle?.addEventListener('input', () => {
@@ -908,8 +1615,9 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
             .toLowerCase()
             .replace(/[^a-z0-9\s-]/g, '')
             .trim()
-            .replace(/\s+/g, '-')
-            .slice(0, 80);
+            .replace(/[\s-]+/g, '-')
+            .slice(0, 80)
+            .replace(/^-+|-+$/g, '');
         });
 
         function buildMarkdownPayload() {
@@ -927,21 +1635,26 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
           return `---\ntitle: "${title}"\ndescription: "${desc}"\npubDate: ${today}\ntags: [${tagsArr.join(', ')}]\nfeatured: ${featured}\ndraft: false\n---\n\n${body}\n`;
         }
 
+        function closeNewPostModal() {
+          npModal?.classList.add('hidden');
+          npModal?.classList.remove('flex');
+        }
+
         newPostOpenBtn?.addEventListener('click', () => {
           npModal?.classList.remove('hidden');
           npModal?.classList.add('flex');
           npTitle?.focus();
         });
 
-        npClose?.addEventListener('click', () => {
-          npModal?.classList.add('hidden');
-          npModal?.classList.remove('flex');
-        });
+        npClose?.addEventListener('click', closeNewPostModal);
 
         npModal?.addEventListener('click', (e) => {
-          if (e.target === npModal) {
-            npModal.classList.add('hidden');
-            npModal.classList.remove('flex');
+          if (e.target === npModal) closeNewPostModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && npModal && !npModal.classList.contains('hidden')) {
+            closeNewPostModal();
           }
         });
 
@@ -955,7 +1668,8 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
           e.preventDefault();
           const rawSlug = (npSlug?.value || 'new-story')
             .toLowerCase()
-            .replace(/[^a-z0-9-]/g, '-')
+            .replace(/[^a-z0-9-]+/g, '-')
+            .replace(/-+/g, '-')
             .replace(/^-+|-+$/g, '');
           const filename = `${rawSlug || 'new-story'}.md`;
           const md = buildMarkdownPayload();

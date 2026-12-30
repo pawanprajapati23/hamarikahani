@@ -10,6 +10,7 @@ interface Env {
   ADMIN_PASSWORD?: string;
   MEDIA_BUCKET?: R2BucketLike;
   R2_PUBLIC_URL?: string;
+  PUBLIC_R2_URL?: string;
 }
 
 interface PagesContext {
@@ -88,7 +89,7 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
     },
   });
 
-  const baseUrl = (env.R2_PUBLIC_URL || '').replace(/\/$/, '');
+  const baseUrl = (env.R2_PUBLIC_URL || env.PUBLIC_R2_URL || '').replace(/\/$/, '');
   const publicUrl = baseUrl ? `${baseUrl}/${key}` : `/${key}`;
 
   return json({

@@ -19,8 +19,29 @@ const { title, description, image, noindex, article } = Astro.props;
       noindex={noindex}
       article={article}
     />
+    {!noindex && (
+      <>
+        <script is:inline>
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+        </script>
+        <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-W7QRNDN8"></script>
+      </>
+    )}
   </head>
   <body class="flex min-h-screen flex-col bg-[#F8F9FA] text-gray-900">
+    {!noindex && (
+      <noscript>
+        <iframe
+          src="https://www.googletagmanager.com/ns.html?id=GTM-W7QRNDN8"
+          height="0"
+          width="0"
+          style="display:none;visibility:hidden"
+        ></iframe>
+      </noscript>
+    )}
     <Header />
 
     <main class="flex-1">
@@ -28,5 +49,38 @@ const { title, description, image, noindex, article } = Astro.props;
     </main>
 
     <Footer />
+
+    {!noindex && (
+      <>
+        {/* Monetag Vignette */}
+        <script is:inline>(function(s){s.dataset.zone='12606727',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+        {/* Monetag In-Page Push */}
+        <script is:inline>(function(s){s.dataset.zone='12606726',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+        {/* Lightweight D1 Page View Beacon */}
+        <script is:inline>
+          (() => {
+            if (navigator.webdriver || !navigator.sendBeacon) return;
+            const raw = window.location.pathname.replace(/^\/+|\/+$/g, '');
+            const slug = raw || '__home__';
+            if (slug === 'admin' || slug.includes('/')) return;
+            const key = `hk_hit_${slug}`;
+            const now = Date.now();
+            const d = new Date();
+            const todayKey = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+            let isUnique = 1;
+            try {
+              const prev = Number(sessionStorage.getItem(key) || '0');
+              if (now - prev < 15 * 60 * 1000) return;
+              sessionStorage.setItem(key, String(now));
+              if (localStorage.getItem('hk_ud') === todayKey) isUnique = 0;
+              else localStorage.setItem('hk_ud', todayKey);
+            } catch {}
+            const fire = () => navigator.sendBeacon('/api/hit', JSON.stringify({ slug, u: isUnique }));
+            if ('requestIdleCallback' in window) requestIdleCallback(fire, { timeout: 2000 });
+            else setTimeout(fire, 800);
+          })();
+        </script>
+      </>
+    )}
   </body>
 </html>
