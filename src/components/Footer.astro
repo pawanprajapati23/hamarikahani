@@ -11,18 +11,16 @@ const latestPosts = getTrendingPosts(await getPublishedPosts(), 5);
     <div class="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
       <!-- Brand Summary -->
       <div class="lg:col-span-2">
-        <a href="/" class="inline-flex items-center gap-3">
-          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-[#C41E3A] text-sm font-extrabold text-white shadow-sm">
-            HK
-          </div>
-          <div>
-            <span class="block text-xl font-extrabold tracking-tight text-gray-950">
-              {SITE.name}
-            </span>
-            <span class="block text-xs font-medium text-gray-500">
-              {SITE.tagline}
-            </span>
-          </div>
+        <a href="/" class="inline-flex items-center">
+          <img
+            src="/images/logo.webp"
+            alt={SITE.name}
+            width={567}
+            height={306}
+            loading="lazy"
+            decoding="async"
+            class="h-11 w-auto"
+          />
         </a>
         <p class="mt-4 max-w-md text-sm leading-relaxed text-gray-600">
           {SITE.description}

@@ -14,17 +14,15 @@ function isActive(href: string): boolean {
   <div class="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
     <!-- Brand Logo -->
     <a href="/" class="group flex items-center gap-3 focus:outline-none">
-      <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C41E3A] text-sm font-extrabold tracking-tight text-white shadow-sm transition-transform duration-200 group-hover:scale-105">
-        HK
-      </div>
-      <div class="flex flex-col">
-        <span class="text-xl leading-none font-extrabold tracking-tight text-gray-950 transition-colors group-hover:text-[#C41E3A] sm:text-2xl">
-          {SITE.name}
-        </span>
-        <span class="mt-0.5 text-[11px] font-medium tracking-wide text-gray-500">
-          {SITE.tagline}
-        </span>
-      </div>
+      <img
+        src="/images/logo.webp"
+        alt={SITE.name}
+        width={567}
+        height={306}
+        loading="eager"
+        decoding="async"
+        class="h-10 w-auto transition-transform duration-200 group-hover:scale-[1.03] sm:h-12"
+      />
     </a>
 
     <!-- Desktop Navigation -->
