@@ -948,7 +948,7 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
           });
         }
 
-        // Convert any uploaded image into a 1200x675 16:9 WebP in the browser
+        // Convert & adaptively compress any image into a <= 280 KB 1200x675 WebP in the browser
         async function convertToWebp16x9(file) {
           const bitmap = await createImageBitmap(file);
           const targetW = 1200;
@@ -973,12 +973,25 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
               : (bitmap.height - sh) / 2;
           }
 
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
           ctx.drawImage(bitmap, sx, sy, sw, sh, 0, 0, targetW, targetH);
           bitmap.close();
 
-          const blob = await new Promise((resolve) =>
-            canvas.toBlob((b) => resolve(b), 'image/webp', 0.86)
-          );
+          const MAX_TARGET_BYTES = 280 * 1024;
+          const encodeWebp = (q) =>
+            new Promise((resolve) => canvas.toBlob((b) => resolve(b), 'image/webp', q));
+
+          let quality = 0.92;
+          let blob = await encodeWebp(quality);
+          while (blob && blob.size > MAX_TARGET_BYTES && quality > 0.54) {
+            quality = Math.max(0.5, quality - 0.08);
+            blob = await encodeWebp(quality);
+          }
+          if (blob && blob.size > MAX_TARGET_BYTES) {
+            blob = await encodeWebp(0.42);
+          }
+
           if (!blob) return file;
           return new File([blob], 'upload.webp', { type: 'image/webp' });
         }
