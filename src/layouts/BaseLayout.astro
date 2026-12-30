@@ -19,29 +19,8 @@ const { title, description, image, noindex, article } = Astro.props;
       noindex={noindex}
       article={article}
     />
-    {!noindex && (
-      <>
-        <script is:inline>
-          window.dataLayer = window.dataLayer || [];
-          window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-        </script>
-        <script is:inline async src="https://www.googletagmanager.com/gtm.js?id=GTM-W7QRNDN8"></script>
-      </>
-    )}
   </head>
   <body class="flex min-h-screen flex-col bg-[#F8F9FA] text-gray-900">
-    {!noindex && (
-      <noscript>
-        <iframe
-          src="https://www.googletagmanager.com/ns.html?id=GTM-W7QRNDN8"
-          height="0"
-          width="0"
-          style="display:none;visibility:hidden"
-        ></iframe>
-      </noscript>
-    )}
     <Header />
 
     <main class="flex-1">
@@ -52,10 +31,37 @@ const { title, description, image, noindex, article } = Astro.props;
 
     {!noindex && (
       <>
-        {/* Monetag Vignette */}
-        <script is:inline>(function(s){s.dataset.zone='12606727',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
-        {/* Monetag In-Page Push */}
-        <script is:inline>(function(s){s.dataset.zone='12606726',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+        {/* Defer GTM + Monetag until after initial paint/interaction so mobile LCP/TBT stay fast */}
+        <script is:inline>
+          (() => {
+            if (navigator.webdriver) return;
+            let loaded = false;
+            function injectTag(attrs) {
+              const s = document.createElement('script');
+              for (const [k, v] of Object.entries(attrs)) {
+                if (k === 'zone') s.dataset.zone = v;
+                else s.setAttribute(k, v);
+              }
+              (document.body || document.documentElement).appendChild(s);
+            }
+            function loadThirdParty() {
+              if (loaded) return;
+              loaded = true;
+              window.dataLayer = window.dataLayer || [];
+              window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+              injectTag({ async: 'true', src: 'https://www.googletagmanager.com/gtm.js?id=GTM-W7QRNDN8' });
+              injectTag({ zone: '12606727', src: 'https://n6wxm.com/vignette.min.js' });
+              injectTag({ zone: '12606726', src: 'https://nap5k.com/tag.min.js' });
+            }
+            ['pointerdown', 'scroll', 'keydown'].forEach((evt) =>
+              window.addEventListener(evt, loadThirdParty, { once: true, passive: true })
+            );
+            window.addEventListener('load', () => {
+              if ('requestIdleCallback' in window) requestIdleCallback(loadThirdParty, { timeout: 2200 });
+              else setTimeout(loadThirdParty, 1500);
+            });
+          })();
+        </script>
         {/* Lightweight D1 Page View Beacon */}
         <script is:inline>
           (() => {

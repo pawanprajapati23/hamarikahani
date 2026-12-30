@@ -23,6 +23,7 @@ const {
 const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? SITE.url).href;
 const ogImageURL = new URL(image, Astro.site ?? SITE.url).href;
 const pageTitle = title === SITE.name ? `${SITE.name} — ${SITE.tagline}` : `${title} | ${SITE.name}`;
+const mediaOrigin = SITE.r2PublicUrl.startsWith('https://') ? SITE.r2PublicUrl : '';
 
 const structuredData = article
   ? {
@@ -64,6 +65,12 @@ const structuredData = article
 <meta name="description" content={description} />
 <link rel="canonical" href={canonicalURL} />
 <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+{mediaOrigin && (
+  <>
+    <link rel="preconnect" href={mediaOrigin} crossorigin />
+    <link rel="dns-prefetch" href={mediaOrigin} />
+  </>
+)}
 {noindex && <meta name="robots" content="noindex, nofollow" />}
 
 <!-- Favicons -->

@@ -29,6 +29,8 @@ const primaryTag = post.data.tags[0];
       alt={post.data.title}
       width={800}
       height={450}
+      loading="lazy"
+      decoding="async"
       onerror={`this.onerror=null;this.src='${SITE.defaultPostImage}';`}
       class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
     />

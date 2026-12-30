@@ -85,6 +85,8 @@ const xShareUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(po
               width={1200}
               height={675}
               loading="eager"
+              fetchpriority="high"
+              decoding="async"
               onerror={`this.onerror=null;this.src='${SITE.defaultPostImage}';`}
               class="aspect-video w-full object-cover"
             />
