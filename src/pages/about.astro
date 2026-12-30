@@ -5,7 +5,7 @@ import { SITE } from '../config/site';
 
 <BaseLayout
   title="About Us"
-  description="Learn about Hamari Kahani — India's independent digital desk for Bollywood controversies, social media drama, box office insights, and viral pop culture."
+  description={`About ${SITE.name} (${SITE.domain}) — founded and managed by ${SITE.owner}, covering trending Indian entertainment, Bollywood updates, and viral pop-culture stories.`}
 >
   <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
     <div class="rounded-3xl border border-gray-200/80 bg-white p-6 shadow-sm sm:p-10">
@@ -14,41 +14,42 @@ import { SITE } from '../config/site';
       </span>
 
       <h1 class="mt-4 text-3xl font-extrabold tracking-tight text-gray-950 sm:text-4xl">
-        Unfiltered Stories Behind India’s Biggest Trending Headlines
+        Real Stories, Trending Buzz &amp; Indian Entertainment Updates
       </h1>
 
       <p class="mt-4 text-base leading-relaxed text-gray-600 sm:text-lg">
-        Welcome to <strong>{SITE.name}</strong> ({SITE.domain}) — a modern Indian pop-culture and entertainment publication built for readers who want the full story beyond cryptic Instagram captions and PR-filtered press releases.
+        Welcome to <strong>{SITE.name}</strong> (<strong>{SITE.domain}</strong>), an independent digital publication founded and managed by <strong>{SITE.owner}</strong>. We cover trending Bollywood stories, social media discussions, box office updates, and viral Indian pop-culture headlines in a clean, easy-to-read format.
       </p>
 
       <div class="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
         <div class="rounded-2xl border border-gray-100 bg-gray-50 p-5">
-          <h2 class="text-sm font-extrabold text-gray-950">Bollywood Pulse</h2>
+          <h2 class="text-sm font-extrabold text-gray-950">Entertainment &amp; Cinema</h2>
           <p class="mt-2 text-sm leading-relaxed text-gray-600">
-            Award-night fallout, casting shakeups, insider vs. outsider debates, and industry dynamics explained clearly.
+            Film updates, industry talking points, box office trends, and celebrity news from across Indian cinema.
           </p>
         </div>
         <div class="rounded-2xl border border-gray-100 bg-gray-50 p-5">
-          <h2 class="text-sm font-extrabold text-gray-950">Social Media Radar</h2>
+          <h2 class="text-sm font-extrabold text-gray-950">Social Media Buzz</h2>
           <p class="mt-2 text-sm leading-relaxed text-gray-600">
-            Tracking viral podcast clips, creator callouts, and fan wars across X, Instagram, Reddit, and YouTube.
+            Viral clips, internet debates, creator updates, and trending stories making waves online.
           </p>
         </div>
         <div class="rounded-2xl border border-gray-100 bg-gray-50 p-5">
-          <h2 class="text-sm font-extrabold text-gray-950">Box Office Reality</h2>
+          <h2 class="text-sm font-extrabold text-gray-950">Reader-First Design</h2>
           <p class="mt-2 text-sm leading-relaxed text-gray-600">
-            Breaking down opening weekend collections, festive clashes, and trade estimates without inflated hype.
+            Fast-loading static pages built for mobile and desktop readers without clutter.
           </p>
         </div>
       </div>
 
       <div class="mt-8 space-y-4 border-t border-gray-100 pt-8 text-sm leading-relaxed text-gray-700 sm:text-base">
-        <h2 class="text-xl font-bold text-gray-950">Our Editorial Approach</h2>
+        <h2 class="text-xl font-bold text-gray-950">Founder &amp; Editorial Contact</h2>
         <p>
-          Indian entertainment and internet culture move fast — a thirty-second clip can spark a nationwide conversation before evening prime time. At {SITE.name}, our desk curates timelines, checks public statements, and separates genuine buzz from manufactured stunts.
-        </p>
-        <p>
-          Have a tip, a correction, or a collaboration inquiry? Reach out anytime via our{' '}
+          <strong>{SITE.name}</strong> is operated by <strong>{SITE.owner}</strong>. If you have a news tip, correction request, copyright/removal inquiry, or business question, feel free to write directly to{' '}
+          <a href={`mailto:${SITE.email}`} class="font-semibold text-[#C41E3A] hover:underline">
+            {SITE.email}
+          </a>{' '}
+          or reach out via our{' '}
           <a href="/contact/" class="font-semibold text-[#C41E3A] hover:underline">
             Contact page
           </a>.

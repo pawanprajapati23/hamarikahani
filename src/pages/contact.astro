@@ -5,7 +5,7 @@ import { SITE } from '../config/site';
 
 <BaseLayout
   title="Contact Us"
-  description="Send entertainment news tips, editorial feedback, corrections, or advertising inquiries to the Hamari Kahani team."
+  description={`Contact ${SITE.owner} at ${SITE.name} (${SITE.email}) for news tips, corrections, feedback, or collaborations.`}
 >
   <div class="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
     <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
@@ -19,38 +19,37 @@ import { SITE } from '../config/site';
             Contact {SITE.name}
           </h1>
           <p class="mt-3 text-sm leading-relaxed text-gray-600">
-            Got a scoop, spotted a viral clip we should cover, or want to reach our editorial and advertising desk? Drop us a note below.
+            For news tips, story feedback, editorial corrections, or business &amp; advertising inquiries, reach out directly using the details below.
           </p>
 
           <div class="mt-6 space-y-4 border-t border-gray-100 pt-6 text-sm">
             <div>
-              <p class="text-xs font-bold tracking-wider text-gray-400 uppercase">Editorial Desk</p>
-              <a href={`mailto:${SITE.email}`} class="mt-1 block font-semibold text-[#C41E3A] hover:underline">
+              <p class="text-xs font-bold tracking-wider text-gray-400 uppercase">Founder &amp; Editor</p>
+              <p class="mt-1 font-semibold text-gray-900">{SITE.owner}</p>
+            </div>
+            <div>
+              <p class="text-xs font-bold tracking-wider text-gray-400 uppercase">Official Email</p>
+              <a
+                href={`mailto:${SITE.email}`}
+                class="mt-1 block font-semibold break-all text-[#C41E3A] hover:underline"
+              >
                 {SITE.email}
               </a>
             </div>
             <div>
-              <p class="text-xs font-bold tracking-wider text-gray-400 uppercase">News Tips & PR</p>
-              <a href="mailto:tips@hamarikahani.in" class="mt-1 block font-semibold text-gray-800 hover:text-[#C41E3A]">
-                tips@hamarikahani.in
-              </a>
-            </div>
-            <div>
-              <p class="text-xs font-bold tracking-wider text-gray-400 uppercase">Ads & Partnerships</p>
-              <a href="mailto:ads@hamarikahani.in" class="mt-1 block font-semibold text-gray-800 hover:text-[#C41E3A]">
-                ads@hamarikahani.in
-              </a>
+              <p class="text-xs font-bold tracking-wider text-gray-400 uppercase">Website</p>
+              <p class="mt-1 font-semibold text-gray-800">{SITE.domain}</p>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Static Contact Form -->
+      <!-- Contact Form (opens pre-filled email to Hamarikahanihai@gmail.com) -->
       <div class="lg:col-span-7">
         <div class="rounded-3xl border border-gray-200/80 bg-white p-6 shadow-sm sm:p-8">
           <h2 class="text-xl font-extrabold text-gray-950">Send a Message</h2>
           <p class="mt-1 text-sm text-gray-500">
-            We typically respond within 24–48 hours on business days.
+            Fill out the form below to compose a direct email to {SITE.owner} ({SITE.email}).
           </p>
 
           <form id="hk-contact-form" class="mt-6 space-y-5" novalidate>
@@ -64,7 +63,7 @@ import { SITE } from '../config/site';
                   name="name"
                   type="text"
                   required
-                  placeholder="Aarav Sharma"
+                  placeholder="Enter your name"
                   class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-900 transition-colors focus:border-[#C41E3A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C41E3A]/20"
                 />
               </div>
@@ -92,10 +91,10 @@ import { SITE } from '../config/site';
                 name="topic"
                 class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-900 transition-colors focus:border-[#C41E3A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C41E3A]/20"
               >
-                <option value="tip">News Tip / Gossip Lead</option>
-                <option value="correction">Editorial Correction</option>
-                <option value="pr">PR / Press Release</option>
-                <option value="ads">Advertising / Sponsorship</option>
+                <option value="News Tip / Story Lead">News Tip / Story Lead</option>
+                <option value="Editorial Correction">Editorial Correction</option>
+                <option value="PR / Press Release">PR / Press Release</option>
+                <option value="Advertising / Collaboration">Advertising / Collaboration</option>
               </select>
             </div>
 
@@ -108,7 +107,7 @@ import { SITE } from '../config/site';
                 name="message"
                 rows="5"
                 required
-                placeholder="Share details, links, or your inquiry..."
+                placeholder="Write your message here..."
                 class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm text-gray-900 transition-colors focus:border-[#C41E3A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#C41E3A]/20"
               ></textarea>
             </div>
@@ -123,7 +122,7 @@ import { SITE } from '../config/site';
               type="submit"
               class="inline-flex w-full items-center justify-center rounded-xl bg-[#C41E3A] px-6 py-3 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#A0172F] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#C41E3A]/40 sm:w-auto"
             >
-              Send Message
+              Send Email
             </button>
           </form>
         </div>
@@ -132,7 +131,7 @@ import { SITE } from '../config/site';
   </div>
 </BaseLayout>
 
-<script is:inline>
+<script is:inline define:vars={{ contactEmail: SITE.email }}>
   (() => {
     const form = document.getElementById('hk-contact-form');
     const feedback = document.getElementById('hk-contact-feedback');
@@ -143,24 +142,27 @@ import { SITE } from '../config/site';
       const data = new FormData(form);
       const name = String(data.get('name') || '').trim();
       const email = String(data.get('email') || '').trim();
+      const topic = String(data.get('topic') || 'General Inquiry').trim();
       const message = String(data.get('message') || '').trim();
 
       if (!name || !email || !email.includes('@') || message.length < 10) {
         feedback.className =
           'rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700';
         feedback.textContent =
-          'Please enter your name, a valid email address, and a brief message (at least 10 characters).';
+          'Please enter your name, a valid email address, and a message (at least 10 characters).';
         feedback.classList.remove('hidden');
         return;
       }
 
-      // Static demo handler: connect action to Formspree / Web3Forms / Cloudflare Worker in production.
+      const subject = encodeURIComponent(`[Hamari Kahani] ${topic} from ${name}`);
+      const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\nTopic: ${topic}\n\n${message}`);
+      window.location.href = `mailto:${contactEmail}?subject=${subject}&body=${body}`;
+
       feedback.className =
         'rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800';
       feedback.textContent =
-        'Thanks for reaching out to Hamari Kahani! Your message has been received for review.';
+        `Opening your email app to send to ${contactEmail}. If it didn't open, please email ${contactEmail} directly.`;
       feedback.classList.remove('hidden');
-      form.reset();
     });
   })();
 </script>

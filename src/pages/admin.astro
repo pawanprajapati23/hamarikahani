@@ -148,6 +148,14 @@ const adminPosts = posts.map((post) => ({
 
         <!-- Posts List -->
         <div id="hk-admin-posts" class="space-y-4">
+          {adminPosts.length === 0 && (
+            <div class="rounded-2xl border border-dashed border-gray-300 bg-white p-10 text-center">
+              <p class="text-base font-bold text-gray-900">No posts published yet</p>
+              <p class="mt-1.5 text-sm text-gray-600">
+                Add a <code class="rounded bg-gray-100 px-1.5 py-0.5 text-xs">.md</code> file inside <code class="rounded bg-gray-100 px-1.5 py-0.5 text-xs">src/content/posts/</code> on GitHub and push — your post will show up here for R2 image upload.
+              </p>
+            </div>
+          )}
           {adminPosts.map((post) => (
             <div
               data-slug={post.slug}

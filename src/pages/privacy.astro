@@ -5,7 +5,7 @@ import { SITE } from '../config/site';
 
 <BaseLayout
   title="Privacy Policy"
-  description="Privacy Policy for Hamari Kahani (hamarikahani.in), covering cookies, advertising partners, analytics, and reader data protection."
+  description={`Privacy Policy for ${SITE.name} (${SITE.domain}), managed by ${SITE.owner}.`}
 >
   <div class="mx-auto max-w-4xl px-4 py-10 sm:px-6 lg:px-8">
     <div class="rounded-3xl border border-gray-200/80 bg-white p-6 shadow-sm sm:p-10">
@@ -21,40 +21,40 @@ import { SITE } from '../config/site';
 
       <div class="prose-hk mt-8">
         <p>
-          At <strong>{SITE.name}</strong> (accessible at <strong>{SITE.url}</strong>), protecting the privacy of our readers is a top priority. This Privacy Policy outlines the types of information collected when you browse {SITE.domain} and how that information is used.
+          At <strong>{SITE.name}</strong> (accessible at <strong>{SITE.url}</strong>), operated by <strong>{SITE.owner}</strong>, protecting the privacy of our readers is a top priority. This Privacy Policy outlines the types of information collected when you browse {SITE.domain} and how that information is used.
         </p>
 
         <h2>1. Information We Collect</h2>
         <p>
-          {SITE.name} is a static editorial publication. We do not require user accounts or collect sensitive personal details to read articles. If you voluntarily contact us via email or our Contact form, we collect only the name, email address, and message you submit so we can respond to your inquiry.
+          {SITE.name} is a static editorial publication. We do not require user accounts or collect sensitive personal details to read articles. If you voluntarily contact us via email ({SITE.email}), we use your name, email address, and message solely to respond to your inquiry.
         </p>
 
-        <h2>2. Log Files & Analytics</h2>
+        <h2>2. Log Files &amp; Analytics</h2>
         <p>
           Like most websites, our hosting infrastructure (Cloudflare Pages) and standard analytics tools may record non-personally-identifying technical information such as browser type, device category, referring pages, approximate region, and timestamps to keep the site fast, secure, and reliable.
         </p>
 
-        <h2>3. Cookies & Third-Party Advertising Partners</h2>
+        <h2>3. Cookies &amp; Third-Party Advertising Partners</h2>
         <p>
-          To keep {SITE.name} free to read, we partner with third-party advertising networks, which may include <strong>Monetag</strong>, <strong>Adsterra</strong>, or similar display ad providers. These partners may use cookies, web beacons, or local storage technologies in your browser to serve relevant advertisements and measure ad performance.
+          To keep {SITE.name} free to read, we may partner with third-party advertising networks, such as <strong>Monetag</strong>, <strong>Adsterra</strong>, or similar display ad providers. These partners may use cookies, web beacons, or local storage technologies in your browser to serve relevant advertisements and measure ad performance.
         </p>
         <p>
           {SITE.name} has no direct access to or control over cookies placed by third-party advertisers. You can disable cookies anytime through your individual browser settings.
         </p>
 
-        <h2>4. External Links & Embedded Media</h2>
+        <h2>4. External Links &amp; Embedded Media</h2>
         <p>
-          Our articles frequently reference public social media posts, trailers, or external news sources. Clicking an external link takes you to a third-party platform governed by its own privacy policies.
+          Our articles may reference public social media posts, videos, or external news sources. Clicking an external link takes you to a third-party platform governed by its own privacy policies.
         </p>
 
         <h2>5. Children’s Information</h2>
         <p>
-          {SITE.name} does not knowingly collect any personal information from children under the age of 13. If you believe a child has submitted personal data through our contact channels, please contact us promptly so we can remove it.
+          {SITE.name} does not knowingly collect any personal information from children under the age of 13. If you believe a child has submitted personal data through our contact channels, please email us promptly so we can remove it.
         </p>
 
         <h2>6. Contact Us</h2>
         <p>
-          If you have any questions about this Privacy Policy or wish to request deletion of correspondence, write to us at{' '}
+          If you have any questions about this Privacy Policy, content removal requests, or correspondence, contact <strong>{SITE.owner}</strong> at{' '}
           <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
         </p>
       </div>
