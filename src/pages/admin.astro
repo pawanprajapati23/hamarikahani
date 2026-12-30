@@ -456,7 +456,7 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
                     <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4m0 0L8 8m4-4v12" />
                     </svg>
-                    <span class="mt-1.5 text-xs font-bold">Upload Image</span>
+                    <span data-upload-label-for={post.slug} class="mt-1.5 text-xs font-bold">Upload Image</span>
                     <input
                       type="file"
                       accept="image/webp,image/jpeg,image/png"
@@ -501,11 +501,11 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
 
                   <!-- Action Footer -->
                   <div class="mt-auto flex items-center justify-between gap-2 border-t border-gray-100 pt-3.5">
-                    <label class="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#C41E3A] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#A0172F]">
+                    <label data-upload-btn-for={post.slug} class="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#C41E3A] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#A0172F]">
                       <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M16 8l-4-4m0 0L8 8m4-4v12" />
                       </svg>
-                      <span>Upload Image</span>
+                      <span data-upload-label-for={post.slug}>Upload Image</span>
                       <input
                         type="file"
                         accept="image/webp,image/jpeg,image/png"
@@ -1038,11 +1038,12 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
             const row = document.querySelector(`.hk-admin-row[data-slug="${slug}"]`);
             row?.setAttribute('data-image-state', 'ready');
             document.querySelector(`[data-missing-badge-for="${slug}"]`)?.classList.add('hidden');
+            setUploadButtonMode(slug, true);
             refreshImageStateStats();
             applyFilters();
             renderTrafficTable();
 
-            setRowStatus(slug, 'Saved', 'ok');
+            setRowStatus(slug, 'Replaced', 'ok');
             showToast(`Image saved (${kb} KB)`);
           } catch {
             setRowStatus(slug, 'Upload failed.', 'err');
@@ -1323,7 +1324,7 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
                 ? '<span class="text-xs text-gray-400">—</span>'
                 : item.imageState === 'missing'
                   ? `<label class="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#C41E3A] px-2.5 py-1 text-[11px] font-bold text-white hover:bg-[#A0172F]"><span>Upload</span><input type="file" accept="image/webp,image/jpeg,image/png" data-table-upload="${escapeHtml(item.slug)}" class="sr-only" /></label>`
-                  : '<span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700">Ready</span>';
+                  : `<label class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-bold text-emerald-700 transition-colors hover:border-[#C41E3A] hover:bg-[#C41E3A] hover:text-white" title="Upload new image (replaces old one)"><span>Replace</span><input type="file" accept="image/webp,image/jpeg,image/png" data-table-upload="${escapeHtml(item.slug)}" class="sr-only" /></label>`;
 
               return `
                 <tr class="hover:bg-gray-50/70">
@@ -1467,6 +1468,18 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
         sortSelect?.addEventListener('change', sortPostsGrid);
         refreshAnalyticsBtn?.addEventListener('click', loadAnalytics);
 
+        function setUploadButtonMode(slug, hasImage) {
+          document.querySelectorAll(`[data-upload-label-for="${slug}"]`).forEach((el) => {
+            el.textContent = hasImage ? 'Replace Image' : 'Upload Image';
+          });
+          const btn = document.querySelector(`[data-upload-btn-for="${slug}"]`);
+          if (btn) {
+            btn.className = hasImage
+              ? 'inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2 text-xs font-bold text-emerald-700 transition-colors hover:border-[#C41E3A] hover:bg-[#C41E3A] hover:text-white'
+              : 'inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[#C41E3A] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#A0172F]';
+          }
+        }
+
         function refreshImageStateStats() {
           const missingCount = countMissingImages();
           if (kpiMissingEl) kpiMissingEl.textContent = String(missingCount);
@@ -1484,6 +1497,7 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
           const markMissing = () => {
             row.setAttribute('data-image-state', 'missing');
             badge?.classList.remove('hidden');
+            setUploadButtonMode(slug, false);
             refreshImageStateStats();
             if (currentFilter === 'missing') applyFilters();
             if (currentSection === 'analytics') renderTrafficTable();
@@ -1496,6 +1510,7 @@ const githubRepoNewBase = 'https://github.com/pawanprajapati23/hamarikahani/new/
             } else {
               row.setAttribute('data-image-state', 'ready');
               badge?.classList.add('hidden');
+              setUploadButtonMode(slug, true);
               refreshImageStateStats();
               if (currentFilter === 'missing') applyFilters();
               if (currentSection === 'analytics') renderTrafficTable();

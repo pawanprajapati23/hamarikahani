@@ -4,6 +4,7 @@ interface R2BucketLike {
     value: ArrayBuffer | ReadableStream | string,
     options?: { httpMetadata?: { contentType?: string; cacheControl?: string } }
   ): Promise<unknown>;
+  delete(keys: string | string[]): Promise<void>;
 }
 
 interface Env {
@@ -82,12 +83,19 @@ export async function onRequestPost(context: PagesContext): Promise<Response> {
   const key = `posts/${slug}.webp`;
   const buffer = await fileEntry.arrayBuffer();
 
+  // Overwrites/replaces existing object at posts/${slug}.webp atomically; also remove any legacy ext variants
   await env.MEDIA_BUCKET.put(key, buffer, {
     httpMetadata: {
       contentType: fileEntry.type === 'image/webp' ? 'image/webp' : fileEntry.type,
-      cacheControl: 'public, max-age=300',
+      cacheControl: 'public, max-age=60, must-revalidate',
     },
   });
+
+  await env.MEDIA_BUCKET.delete([
+    `posts/${slug}.jpg`,
+    `posts/${slug}.jpeg`,
+    `posts/${slug}.png`,
+  ]).catch(() => {});
 
   const baseUrl = (env.R2_PUBLIC_URL || env.PUBLIC_R2_URL || '').replace(/\/$/, '');
   const publicUrl = baseUrl ? `${baseUrl}/${key}` : `/${key}`;
