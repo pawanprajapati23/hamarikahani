@@ -2,6 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPublishedPosts, getTrendingPosts } from '../utils/posts';
 
+export const prerender = true;
+
 const allPosts = await getPublishedPosts();
 const trending = getTrendingPosts(allPosts, 3);
 ---

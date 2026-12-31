@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
+import node from '@astrojs/node';
 import sitemap, { ChangeFreqEnum } from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -36,25 +37,29 @@ const { dateMap, latestDate } = loadPostDates();
 // https://astro.build/config
 export default defineConfig({
   site: 'https://hamarikahani.in',
-  output: 'static',
-  trailingSlash: 'always',
+  output: 'server',
+  adapter: node({ mode: 'standalone' }),
+  trailingSlash: 'ignore',
   integrations: [
     mdx(),
     sitemap({
       filter: (page) => !page.endsWith('/admin/') && !page.endsWith('/admin'),
       serialize(item) {
-        if (item.url === 'https://hamarikahani.in/') {
+        const canonicalUrl = item.url.endsWith('/') ? item.url : `${item.url}/`;
+        if (canonicalUrl === 'https://hamarikahani.in/') {
           return {
             ...item,
+            url: canonicalUrl,
             lastmod: latestDate ?? new Date().toISOString(),
             changefreq: ChangeFreqEnum.DAILY,
             priority: 1.0,
           };
         }
-        const postLastMod = dateMap.get(item.url);
+        const postLastMod = dateMap.get(canonicalUrl);
         if (postLastMod) {
           return {
             ...item,
+            url: canonicalUrl,
             lastmod: postLastMod,
             changefreq: ChangeFreqEnum.WEEKLY,
             priority: 0.8,
@@ -62,6 +67,7 @@ export default defineConfig({
         }
         return {
           ...item,
+          url: canonicalUrl,
           changefreq: ChangeFreqEnum.MONTHLY,
           priority: 0.5,
         };

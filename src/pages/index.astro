@@ -13,6 +13,8 @@ import {
   calculateReadingTime,
 } from '../utils/posts';
 
+export const prerender = true;
+
 const allPosts = await getPublishedPosts();
 const featuredPost = getFeaturedPost(allPosts);
 const gridPosts =
