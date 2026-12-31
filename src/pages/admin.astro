@@ -9,8 +9,6 @@ import {
   calculateReadingTime,
 } from '../utils/posts';
 
-export const prerender = true;
-
 const posts = await getAllPostsForAdmin();
 
 const adminPosts = posts.map((post) => ({
